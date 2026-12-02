@@ -209,6 +209,7 @@ public class AccountService : IAccountService
     {
         var account = (await _uow.Accounts.SelectAllOrderByDesc(x => x.Id ==accId,  x => new { x.Number, x.Description, x.Name }, x => x.Id)).FirstOrDefault();
         var settings = (await _uow.Settings.SelectAllOrderByDesc(x => true, x => new { x.RevenueAccount, x.ExpensesAccount }, x => x.Id)).FirstOrDefault();
+        var accountBudgetNotes = (await _uow.BudgetAccounts.SelectAll(a => a.AccountId == accId, a => a.Notes)).FirstOrDefault();
 
         if (account is null || settings is null)
             return new AccountBalanceDTO ();
@@ -230,7 +231,7 @@ public class AccountService : IAccountService
             Balance = amount.ToString("c"),
             IsRevExp = isLimtedToMonth,
             IsCredit = amount < 0,
-            AccountDescreption = account.Description,
+            AccountDescreption = string.Join(" - ", new[] { account.Description, accountBudgetNotes }.Where(d => !string.IsNullOrEmpty(d))),
             LastJournal = await _uow.Accounts.GetLastAccountJournal(accId, costCenterId),
         };
     }
