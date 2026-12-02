@@ -195,6 +195,7 @@ export class AccountstatementComponent {
         formValue.from,
         formValue.to,
         formValue.costCenter,
+        formValue.openingBalance,
       )
       .subscribe({
         next: (result) => {
@@ -202,6 +203,7 @@ export class AccountstatementComponent {
             result,
             formValue.from,
             formValue.to,
+            formValue.openingBalance,
           );
           Swal.fire({
             title: 'Balance',
@@ -222,12 +224,18 @@ export class AccountstatementComponent {
       });
   }
 
-  GetAccountBalanceHTMLTemplate(result: AccountsBalance, from, to) {
+  GetAccountBalanceHTMLTemplate(
+    result: AccountsBalance,
+    from,
+    to,
+    openingBalance = false,
+  ) {
     const isCredit = result.isCredit;
     const balance = result.balance.replace(/^\(|\)$/g, '');
     const accountType = isCredit ? 'Credit' : 'Debit';
     const params = new URLSearchParams({
-      openingBalance: (!result.isRevExp).toString(),
+      // Revenue/expense accounts skip the opening balance unless it was checked
+      openingBalance: (openingBalance || !result.isRevExp).toString(),
       account: result.accountId.toString(),
       from: from,
       to: to,

@@ -22,12 +22,14 @@ export class AccountService {
     from,
     to,
     costCenterId,
+    openingBalance = false,
   ): Observable<AccountsBalance> {
     const params = new URLSearchParams({
       id: accountId,
       from,
       to,
-      costCenterId,
+      costCenterId: costCenterId ?? '',
+      openingBalance: String(!!openingBalance),
     });
 
     const url = this.url + `/GetBalanceBasedOnType?` + params.toString();

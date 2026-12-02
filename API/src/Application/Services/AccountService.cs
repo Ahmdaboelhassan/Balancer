@@ -205,7 +205,7 @@ public class AccountService : IAccountService
         return balance;
     }
 
-    public async Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, int? costCenterId)
+    public async Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, int? costCenterId, bool openingBalance = false)
     {
         var account = await _uow.Accounts.Get(accId);
         var settings = await _uow.Settings.GetFirst();
@@ -214,11 +214,11 @@ public class AccountService : IAccountService
 
         var RevExpNumbers = await _uow.Accounts.SelectAll(a => a.Id == settings.RevenueAccount || a.Id == settings.ExpensesAccount, a => a.Number);
 
-        var isRevOrExp = RevExpNumbers.Any(n => account.Number.StartsWith(n));
+        var isRevOrExp = !openingBalance || RevExpNumbers.Any(n => account.Number.StartsWith(n));
 
         var amount = await _uow.JournalDetail
                    .Sum(d => d.Account.Number.StartsWith(account.Number)
-                    && (!isRevOrExp || (d.Journal.CreatedAt.Date >= from && d.Journal.CreatedAt.Date <= to))
+                    && (!isRevOrExp ||  (d.Journal.CreatedAt.Date >= from && d.Journal.CreatedAt.Date <= to))
                     && (!isRevOrExp || !costCenterId.HasValue || d.CostCenters.Any(d => d.CostCenterId == costCenterId)),
                     d => d.Debit - d.Credit);
 
@@ -227,7 +227,7 @@ public class AccountService : IAccountService
             AccountId = accId,
             AccountName = account.Name,
             Balance = amount.ToString("c"),
-            IsRevExp = isRevOrExp,
+            IsRevExp = isRevOrExp && !openingBalance,
             IsCredit = amount < 0,
             AccountDescreption = account.Description,
             LastJournal = await _uow.Accounts.GetLastAccountJournal(accId, costCenterId),
