@@ -205,21 +205,22 @@ public class AccountService : IAccountService
         return balance;
     }
 
-    public async Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, int? costCenterId, bool openingBalance = false)
+    public async Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, int? costCenterId, bool? openingBalance)
     {
-        var account = await _uow.Accounts.Get(accId);
-        var settings = await _uow.Settings.GetFirst();
+        var account = (await _uow.Accounts.SelectAllOrderByDesc(x => x.Id ==accId,  x => new { x.Number, x.Description, x.Name }, x => x.Id)).FirstOrDefault();
+        var settings = (await _uow.Settings.SelectAllOrderByDesc(x => true, x => new { x.RevenueAccount, x.ExpensesAccount }, x => x.Id)).FirstOrDefault();
+
         if (account is null || settings is null)
             return new AccountBalanceDTO ();
 
         var RevExpNumbers = await _uow.Accounts.SelectAll(a => a.Id == settings.RevenueAccount || a.Id == settings.ExpensesAccount, a => a.Number);
 
-        var isRevOrExp = !openingBalance || RevExpNumbers.Any(n => account.Number.StartsWith(n));
+        var isLimtedToMonth = openingBalance.HasValue ? !openingBalance!.Value : RevExpNumbers.Any(account.Number.StartsWith);
 
         var amount = await _uow.JournalDetail
                    .Sum(d => d.Account.Number.StartsWith(account.Number)
-                    && (!isRevOrExp ||  (d.Journal.CreatedAt.Date >= from && d.Journal.CreatedAt.Date <= to))
-                    && (!isRevOrExp || !costCenterId.HasValue || d.CostCenters.Any(d => d.CostCenterId == costCenterId)),
+                    && (!isLimtedToMonth ||  (d.Journal.CreatedAt.Date >= from && d.Journal.CreatedAt.Date <= to))
+                    && (!costCenterId.HasValue || d.CostCenters.Any(d => d.CostCenterId == costCenterId)),
                     d => d.Debit - d.Credit);
 
         return new AccountBalanceDTO
@@ -227,7 +228,7 @@ public class AccountService : IAccountService
             AccountId = accId,
             AccountName = account.Name,
             Balance = amount.ToString("c"),
-            IsRevExp = isRevOrExp && !openingBalance,
+            IsRevExp = isLimtedToMonth,
             IsCredit = amount < 0,
             AccountDescreption = account.Description,
             LastJournal = await _uow.Accounts.GetLastAccountJournal(accId, costCenterId),
