@@ -14,6 +14,7 @@ public class DashboardSettings
     public decimal TotalIncome { get; set; }
     public int? SavingTargetAccountId { get; set; }
     public string? SavingTargetDisplayName { get; set; }
+    public string? SavingTargetNotes { get; set; }
     public bool ApplyOverBudgetToFunds { get; set; }
 
     [ForeignKey(nameof(SavingTargetAccountId))]

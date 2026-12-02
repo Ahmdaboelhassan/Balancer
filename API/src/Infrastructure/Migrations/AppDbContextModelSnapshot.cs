@@ -172,6 +172,9 @@ namespace API.Migrations
                     b.Property<string>("SavingTargetDisplayName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SavingTargetNotes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("TotalIncome")
                         .HasColumnType("decimal(18,2)");
 

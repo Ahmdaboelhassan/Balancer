@@ -13,6 +13,7 @@ import { SettingsService } from '../../../Services/settings.service';
 import { ToastrService } from 'ngx-toastr';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { QuillEditorComponent, QuillModules } from 'ngx-quill';
 import { PaidMethodOptions, PaidMethods } from '../../../Enums/PaidMethods';
 import {
   BudgetAccountTypeOptions,
@@ -21,7 +22,7 @@ import {
 
 @Component({
   selector: 'app-account-budget-settings',
-  imports: [ReactiveFormsModule, NgSelectComponent],
+  imports: [ReactiveFormsModule, NgSelectComponent, QuillEditorComponent],
   templateUrl: './account-budget-settings.component.html',
   styleUrl: './account-budget-settings.component.css',
 })
@@ -32,6 +33,17 @@ export class AccountBudgetSettingsComponent implements OnInit {
   budgetSettingsForm!: FormGroup;
   // Total Revenue follows Total Income - (table budgets + other expenses + add on expenses) until the user edits it
   isTotalRevenueAuto = true;
+  editorModules: QuillModules = {
+    toolbar: [
+      [{ size: ['small', false, 'large', 'huge'] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ color: [] }],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      [{ indent: '-1' }, { indent: '+1' }],
+      [{ direction: 'rtl' }],
+      ['clean'],
+    ],
+  };
   private tableBudgetTotal = 0;
 
   constructor(
@@ -49,6 +61,7 @@ export class AccountBudgetSettingsComponent implements OnInit {
       totalIncome: [0, [Validators.required]],
       savingTargetAccountId: [null],
       savingTargetDisplayName: [''],
+      savingTargetNotes: [''],
       applyOverBudgetToFunds: [false],
     });
 
@@ -83,6 +96,7 @@ export class AccountBudgetSettingsComponent implements OnInit {
             totalIncome: settings.totalIncome ?? 0,
             savingTargetAccountId: settings.savingTargetAccountId ?? null,
             savingTargetDisplayName: settings.savingTargetDisplayName ?? '',
+            savingTargetNotes: settings.savingTargetNotes ?? '',
             applyOverBudgetToFunds: settings.applyOverBudgetToFunds ?? false,
           },
           { emitEvent: false },
@@ -179,11 +193,11 @@ export class AccountBudgetSettingsComponent implements OnInit {
       tabEndNewRow: true,
       // Columns keep their natural width and the last one stretches to fill the rest
       layout: 'fitDataStretch',
-      // Remember column visibility, width and order in localStorage
-      persistenceID: 'budgetAccountsTable',
+      // Remember column visibility in localStorage (not widths: they would break the stretching last column)
+      persistenceID: 'budgetAccountsTableV2',
       persistenceMode: 'local',
       persistence: {
-        columns: ['visible', 'width'],
+        columns: ['visible'],
       },
       columnDefaults: {
         headerMenu: () => this.buildColumnToggleMenu(),      },
@@ -193,7 +207,7 @@ export class AccountBudgetSettingsComponent implements OnInit {
           title: '',
           field: 'color',
           editor: 'input',
-          width: 70,
+          width: 75,
           editorParams: {
             elementAttributes: {
               type: 'color',

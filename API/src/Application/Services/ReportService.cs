@@ -405,6 +405,7 @@ public class ReportService : IReportService
                             Color = x.budget.Color,
                             Type = x.budget.TypeId,
                             BestBudget = x.budget.BestBudget,
+                            Notes = x.budget.Notes,
                         }
                     };
                 })
@@ -473,6 +474,7 @@ public class ReportService : IReportService
                 Id = dashboardSettings.SavingTargetAccount.Id,
                 Name = string.IsNullOrWhiteSpace(dashboardSettings.SavingTargetDisplayName) ? dashboardSettings.SavingTargetAccount.Name : dashboardSettings.SavingTargetDisplayName,
                 IsSavingTarget = true,
+                Notes = dashboardSettings.SavingTargetNotes,
                 Budget = dashboardSettings.TotalRevenue,
                 Spent = savingTargetSpent,
                 Remains = savingTargetRemains,

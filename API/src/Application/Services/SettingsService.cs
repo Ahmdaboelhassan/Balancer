@@ -142,6 +142,7 @@ namespace Application.Services
                     TotalIncome = settings.TotalIncome,
                     SavingTargetAccountId = settings.SavingTargetAccountId,
                     SavingTargetDisplayName = settings.SavingTargetDisplayName,
+                    SavingTargetNotes = settings.SavingTargetNotes,
                     ApplyOverBudgetToFunds = settings.ApplyOverBudgetToFunds
                 });
             }
@@ -153,6 +154,7 @@ namespace Application.Services
                 dashboardSettings.TotalIncome = settings.TotalIncome;
                 dashboardSettings.SavingTargetAccountId = settings.SavingTargetAccountId;
                 dashboardSettings.SavingTargetDisplayName = settings.SavingTargetDisplayName;
+                dashboardSettings.SavingTargetNotes = settings.SavingTargetNotes;
                 dashboardSettings.ApplyOverBudgetToFunds = settings.ApplyOverBudgetToFunds;
                 _unitOfWork.DashboardSettings.Update(dashboardSettings);
             }

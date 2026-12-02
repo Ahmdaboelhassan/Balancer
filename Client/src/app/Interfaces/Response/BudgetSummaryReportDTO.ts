@@ -12,6 +12,7 @@ export interface BudgetSummaryDTO {
   color?: string | null;
   type?: BudgetAccountTypes | null;
   bestBudget?: number | null;
+  notes?: string | null;
 }
 
 export interface BudgetSummaryReportDTO {

@@ -78,6 +78,13 @@
             </th>
             <td class="px-8 py-4 font-bold">
               {{ account.budget | currency }}
+              @if (account.notes) {
+                <i
+                  class="fa-solid fa-circle-info ms-1 text-blue-700 hover:scale-125 cursor-pointer"
+                  title="Show note"
+                  (click)="showNote(account)"
+                ></i>
+              }
             </td>
             <td class="px-8 py-4 font-bold">
               {{ account.spent | currency }}
@@ -193,6 +200,13 @@
             </th>
             <td class="px-8 py-4 font-bold">
               {{ account.budget | currency }}
+              @if (account.notes) {
+                <i
+                  class="fa-solid fa-circle-info ms-1 text-blue-700 hover:scale-125 cursor-pointer"
+                  title="Show note"
+                  (click)="showNote(account, true)"
+                ></i>
+              }
             </td>
             <td class="px-8 py-4 font-bold">
               {{ account.spent | currency }}

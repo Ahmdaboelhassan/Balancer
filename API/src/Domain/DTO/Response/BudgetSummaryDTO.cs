@@ -15,6 +15,7 @@ public class BudgetSummaryDTO
     public string? Color { get; set; }
     public BudgetAccountTypes? Type { get; set; }
     public decimal? BestBudget { get; set; }
+    public string? Notes { get; set; }
 }
 
 

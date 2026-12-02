@@ -8,6 +8,7 @@ import {
 } from '../../Interfaces/Response/BudgetSummaryReportDTO';
 import { CurrencyPipe, DecimalPipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import Swal from 'sweetalert2';
 import {
   BudgetAccountTypeOptions,
   BudgetAccountTypes,
@@ -40,6 +41,18 @@ export class BudgetSummaryComponent {
 
   getTypeLabel(type: BudgetAccountTypes): string {
     return BudgetAccountTypeOptions.find((o) => o.value === type)?.label ?? '';
+  }
+
+  // Budget account notes are plain text; the saving target note is rich text (html)
+  showNote(account: BudgetSummaryDTO, isHtml = false) {
+    Swal.fire({
+      title: account.name,
+      ...(isHtml
+        ? { html: `<div style="text-align:start">${account.notes ?? ''}</div>` }
+        : { text: account.notes ?? '' }),
+      icon: 'info',
+      confirmButtonText: 'Close',
+    });
   }
 
   GetBudgetSummary(dates: any) {

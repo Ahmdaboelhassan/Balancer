@@ -10,5 +10,6 @@ export interface DashboardSettingsDTO {
   totalIncome: number;
   savingTargetAccountId?: number | null;
   savingTargetDisplayName?: string | null;
+  savingTargetNotes?: string | null;
   applyOverBudgetToFunds: boolean;
 }

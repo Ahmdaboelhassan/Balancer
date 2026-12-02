@@ -23,6 +23,7 @@ namespace Application.Mappers
                 TotalIncome = dashboardSettings.TotalIncome,
                 SavingTargetAccountId = dashboardSettings.SavingTargetAccountId,
                 SavingTargetDisplayName = dashboardSettings.SavingTargetDisplayName,
+                SavingTargetNotes = dashboardSettings.SavingTargetNotes,
                 ApplyOverBudgetToFunds = dashboardSettings.ApplyOverBudgetToFunds
             };
         }
@@ -50,6 +51,7 @@ namespace Application.Mappers
                 TotalIncome = dashboardSettingsDTO.TotalIncome,
                 SavingTargetAccountId = dashboardSettingsDTO.SavingTargetAccountId,
                 SavingTargetDisplayName = dashboardSettingsDTO.SavingTargetDisplayName,
+                SavingTargetNotes = dashboardSettingsDTO.SavingTargetNotes,
                 ApplyOverBudgetToFunds = dashboardSettingsDTO.ApplyOverBudgetToFunds
             };
         }
