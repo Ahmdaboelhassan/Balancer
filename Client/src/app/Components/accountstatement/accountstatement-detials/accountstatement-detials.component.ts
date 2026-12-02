@@ -1,48 +1,76 @@
 import { Component, OnInit } from '@angular/core';
 import { AccountStatement } from '../../../Interfaces/Response/AccountStatement';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReportService } from '../../../Services/report.service';
 import { ToastrService } from 'ngx-toastr';
 import { CurrencyPipe, NgClass, SlicePipe } from '@angular/common';
 import Swal from 'sweetalert2';
+import { DateRangeComponent } from '../../date-range/date-range.component';
 
 @Component({
   selector: 'app-accountstatement-detials',
-  imports: [RouterLink, NgClass, SlicePipe, CurrencyPipe],
+  imports: [RouterLink, NgClass, SlicePipe, CurrencyPipe, DateRangeComponent],
   templateUrl: './accountstatement-detials.component.html',
   styleUrl: './accountstatement-detials.component.css',
 })
 export class AccountstatementDetialsComponent implements OnInit {
   accountStatement: AccountStatement;
+  from = '';
+  to = '';
 
   constructor(
     private reportService: ReportService,
     private route: ActivatedRoute,
-    private toestr: ToastrService
+    private router: Router,
+    private toestr: ToastrService,
   ) {}
 
   ngOnInit(): void {
-    debugger;
-    const from = this.route.snapshot.queryParams['from'] || '';
-    const to = this.route.snapshot.queryParams['to'] || '';
-    const account = this.route.snapshot.queryParams['account'];
-    const costcenter = this.route.snapshot.queryParams['costCenter'] || '';
-    const openingbalance = this.route.snapshot.queryParams['openingBalance'];
+    // The date range component emits these dates on start, which loads the statement
+    this.from = this.route.snapshot.queryParams['from'] || '';
+    this.to = this.route.snapshot.queryParams['to'] || '';
+  }
+
+  // Called when the dates are changed in the date range: keeps them in the url and reloads the data
+  onDatesChanged(dates: any) {
+    this.from = dates.from || '';
+    this.to = dates.to || '';
+
+    if (this.from && this.to && this.from > this.to) {
+      this.toestr.error('From date must be before To date');
+      return;
+    }
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { from: this.from || null, to: this.to || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    this.loadStatement();
+  }
+
+  private loadStatement() {
+    const params = this.route.snapshot.queryParams;
+    const account = params['account'];
+    const costcenter = params['costCenter'] || '';
+    const openingbalance = params['openingBalance'];
 
     if (!account && !costcenter) {
       this.toestr.error('Please Select Account Or Cost Center');
+      return;
     }
 
     if (account) {
       this.reportService
-        .GetAccountStatemnt(from, to, account, costcenter, openingbalance)
+        .GetAccountStatemnt(this.from, this.to, account, costcenter, openingbalance)
         .subscribe({
           next: (accountStatement) =>
             (this.accountStatement = accountStatement),
         });
-    } else if (costcenter) {
+    } else {
       this.reportService
-        .GetCostCenterStatemnt(from, to, costcenter, openingbalance)
+        .GetCostCenterStatemnt(this.from, this.to, costcenter, openingbalance)
         .subscribe({
           next: (accountStatement) =>
             (this.accountStatement = accountStatement),

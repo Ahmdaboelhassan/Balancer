@@ -128,6 +128,16 @@
       Calculate
     </button>
     <a routerLink="/Evaluation/List" class="btn-primary me-2">List</a>
+    <a
+      routerLink="/AccountsOverview"
+      [queryParams]="{
+        from: evaluationForm?.get('from')?.value,
+        to: evaluationForm?.get('to')?.value
+      }"
+      class="btn-primary me-2"
+    >
+      Accounts Overview
+    </a>
     @if (isEdit) {
       <button
         role="button"

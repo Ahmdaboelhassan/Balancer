@@ -29,6 +29,10 @@ export class DateRangeComponent implements OnInit {
   @Input() journalFilter = false;
   @Input() maxLevel: number | null = null;
   @Input() showCostCenterFilter = false;
+  // Start with the given dates (even empty ones) instead of the current month
+  @Input() useInitialDates = false;
+  @Input() initialFrom = '';
+  @Input() initialTo = '';
   readonly dialog = inject(MatDialog);
   readonly journalService = inject(JournalService);
   readonly costCenterService = inject(CostcenterService);
@@ -56,7 +60,13 @@ export class DateRangeComponent implements OnInit {
         next: (costCenters) => (this.costCenters = costCenters),
       });
     }
-    this.GetDefaultDate();
+    if (this.useInitialDates) {
+      this.from = this.initialFrom;
+      this.to = this.initialTo;
+      this.EmitDatesValue();
+    } else {
+      this.GetDefaultDate();
+    }
     this.journalService.advancedSearch$.subscribe({
       next: (result: any) => {
         this.from = result.from;

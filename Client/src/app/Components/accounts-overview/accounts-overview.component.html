@@ -2,6 +2,9 @@
   (dates)="GetAccountsOverview($event)"
   [showMaxLevelFilter]="true"
   [showCostCenterFilter]="true"
+  [useInitialDates]="!!(initialFrom && initialTo)"
+  [initialFrom]="initialFrom"
+  [initialTo]="initialTo"
 ></app-date-range>
 <div class="daterange-result bg-white mt-2 rounded-xl overflow-auto">
   <table class="w-full text-sm text-left rtl:text-right text-gray-500">
