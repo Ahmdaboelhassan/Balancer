@@ -135,6 +135,39 @@ export class AccountBudgetSettingsComponent implements OnInit {
       .reduce((sum, row) => sum + (Number(row.budget) || 0), 0);
   }
 
+  // Header menu: a switch per column to show/hide it
+  private buildColumnToggleMenu(): any[] {
+    const title = document.createElement('div');
+    title.className = 'col-toggle-title';
+    title.textContent = 'Columns';
+
+    const items: any[] = [{ label: title, disabled: true }];
+
+    for (const column of this.budgetAccountsTabulator.getColumns()) {
+      const item = document.createElement('div');
+      item.className = 'col-toggle';
+      item.classList.toggle('is-on', column.isVisible());
+      item.innerHTML =
+        '<span class="col-toggle-name"></span><span class="col-toggle-switch"></span>';
+      item.querySelector('.col-toggle-name')!.textContent =
+        column.getDefinition().title || 'Color';
+
+      items.push({
+        label: item,
+        action: (e: UIEvent) => {
+          // Keep the menu open so several columns can be toggled
+          e.stopPropagation();
+          column.toggle();
+          // Force a full re-layout so the last column re-stretches
+          this.budgetAccountsTabulator.redraw(true);
+          item.classList.toggle('is-on', column.isVisible());
+        },
+      });
+    }
+
+    return items;
+  }
+
   private initBudgetAccountsTabulator(data: any[] = []) {
     const accountOptions = this.accounts.map((acc) => ({
       value: acc.id,
@@ -144,7 +177,16 @@ export class AccountBudgetSettingsComponent implements OnInit {
     this.budgetAccountsTabulator = new Tabulator(this.tableRef.nativeElement, {
       movableRows: true,
       tabEndNewRow: true,
-      layout: 'fitColumns',
+      // Columns keep their natural width and the last one stretches to fill the rest
+      layout: 'fitDataStretch',
+      // Remember column visibility, width and order in localStorage
+      persistenceID: 'budgetAccountsTable',
+      persistenceMode: 'local',
+      persistence: {
+        columns: ['visible', 'width'],
+      },
+      columnDefaults: {
+        headerMenu: () => this.buildColumnToggleMenu(),      },
       data: data.length > 0 ? data : [{}],
       columns: [
         {
