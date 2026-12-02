@@ -88,7 +88,7 @@
 </div>
 
 <div
-  class="sticky bottom-0 z-10 bg-slate-800 rounded-lg mt-4 p-5 shadow-md flex justify-between items-center text-2xl font-bold"
+  class="sticky bottom-0 z-10 bg-slate-800 rounded-lg mt-4 p-5 shadow-md flex lg:justify-between items-center text-2xl font-bold lg:w-1/2 lg:ms-auto "
   [ngClass]="
     accountStatement && accountStatement.accountType === 'Credit'
       ? 'text-red-400'
@@ -97,6 +97,6 @@
 >
   @if (accountStatement) {
     <span class="me-4">{{ accountStatement.amount }}</span>
-    <span>{{ accountStatement.accountType }}</span>
+    <span class="lg:text-2xl text-xl">{{ accountStatement.accountType }}</span>
   }
 </div>
