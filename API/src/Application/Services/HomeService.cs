@@ -200,9 +200,15 @@ public class HomeService : IHomeService
             };
 
             var today = current.Date;
-            var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+
+            // Current period start; falls back to the last Thursday when no period is marked as current.
+            var currentPeriodStart = (await unitOfWork.Periods
+                    .SelectAll(p => p.IsCurrent, p => (DateTime?)p.From))
+                    .FirstOrDefault();
+
+            var periodStart = currentPeriodStart?.Date ?? today.AddDays(-(((int)today.DayOfWeek - (int)DayOfWeek.Thursday + 7) % 7));
             var last3DaysStart = today.AddDays(-2);
-            var rangeStart = weekStart < last3DaysStart ? weekStart : last3DaysStart;
+            var rangeStart = periodStart < last3DaysStart ? periodStart : last3DaysStart;
          
             var recentDetails = (await unitOfWork.JournalDetail
                 .GetAll(j => j.Journal.CreatedAt >= rangeStart && j.Account.Number.StartsWith(savingNumber), "Journal", "Account"))
@@ -214,7 +220,7 @@ public class HomeService : IHomeService
             currentCashRecentSpent = new HomeBudgetDto.SavingTargetStattictisDto
             {
                 Today = SumFrom(today),
-                ThisWeek = SumFrom(weekStart),
+                CurrentPeriod = SumFrom(periodStart),
                 Last3Days = SumFrom(last3DaysStart),
                 TotalRemains = totalRemains,
                 CurrentCashBudgetAfterRemian = currentCash.Spent - Math.Max(0, availableFunds) - totalRemains,

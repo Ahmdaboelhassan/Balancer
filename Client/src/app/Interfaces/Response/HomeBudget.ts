@@ -11,7 +11,7 @@ export interface AvailibeFunds {
 
 export interface SavingTargetStattictisDto {
   today: number;
-  thisWeek: number;
+  currentPeriod: number;
   last3Days: number;
   currentCashBudgetAfterRemian: number;
   totalRemains: number;

@@ -11,7 +11,7 @@ public class HomeBudgetDto
     public class SavingTargetStattictisDto
     {
         public decimal Today { get; set; }
-        public decimal ThisWeek { get; set; }
+        public decimal CurrentPeriod { get; set; }
         public decimal Last3Days { get; set; }
         public decimal CurrentCashBudgetAfterRemian { get; set; }
         public decimal TotalRemains { get; set; }

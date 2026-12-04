@@ -263,10 +263,18 @@
       <div
         class="bg-white rounded-lg px-5 flex col-span-3 lg:col-span-1 justify-between items-center shadow-sm  lg:hover:shadow-lg transition-all  h-[100px]"
       >
-        <div 
+        <a
           #budgetContainer
-          class="cursor-pointer py-5 gap-2 overflow-y-auto [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 h-[100px]"
+          class="cursor-pointer block py-5 gap-2 overflow-y-auto [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 h-[100px]"
           style="max-width: 75%"
+          [routerLink]="['/AccountStatement/Get']"
+          [queryParams]="{
+            account: home.budget?.currentCash?.accountId,
+            openingBalance: false,
+            from: startOfMonth,
+            to: endOfMonth,
+          }"
+          target="_blank"
          >
           <p class="text-sm text-gray-600 mb-2 truncate">
             {{ home.budget?.currentCash?.displayName ?? "Save Target" }}
@@ -298,10 +306,10 @@
 
         <span>
           <span class="inline-block bg-pink-100 text-pink-700 w-[95px] p-1 font-medium">
-            This Week
+            Current Period
           </span>
           <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCashRecentSpent?.thisWeek ?? 0) | currency }}
+            {{ (home.budget?.currentCashRecentSpent?.currentPeriod ?? 0) | currency }}
           </p>
         </span>
       </div>
@@ -333,7 +341,7 @@
           </p>
         </span>
       </div>
-        </div>
+        </a>
         <div
           class="rounded-3xl ms-3 shrink-0 flex justify-center items-center text-white transition-colors"
           [ngClass]="IsCurrentCashShort ? 'bg-red-500' : 'bg-green-500'"
