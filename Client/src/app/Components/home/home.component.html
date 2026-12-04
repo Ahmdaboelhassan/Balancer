@@ -166,7 +166,7 @@
           }"
           target="_blank"
         >
-          <!-- Available -->
+          <!-- Net Available -->
           <div class="min-w-[120px]">
             <p
               class="bg-green-100 text-green-800 text-xs font-medium px-1 py-0.5 rounded-sm mb-3"
@@ -174,24 +174,40 @@
               Available Funds
             </p>
             <span class="text-xl font-bold block">
-              ${{ home?.budget?.availableFunds ?? 0 }}
+              ${{ home?.budget?.availibeFunds?.netAvailableFunds ?? 0 }}
             </span>
           </div>
 
-          <!-- Total -->
+          @if (
+            home?.budget?.availibeFunds?.totalAvailableFunds !==
+            home?.budget?.availibeFunds?.netAvailableFunds
+          ) {
+          <!-- Total Available -->
+          <div class="min-w-[120px]">
+            <p
+              class="bg-teal-100 text-teal-800 text-xs font-medium px-1 py-0.5 rounded-sm mb-3"
+            >
+              Total Available
+            </p>
+            <span class="text-xl font-bold block">
+              ${{ home?.budget?.availibeFunds?.totalAvailableFunds ?? 0 }}
+            </span>
+          </div>
+          }
+
+          <!-- Other Expenses -->
           <div class="min-w-[120px]">
             <p
               class="bg-indigo-100 text-indigo-800 text-xs font-medium px-1 py-0.5 rounded-sm mb-3"
             >
-              Total Funds
+              Other Expenses
             </p>
             <span class="text-xl font-bold block">
-              ${{ home?.budget?.otherExpenses ?? 0 }}
-            
+              ${{ home?.budget?.availibeFunds?.otherExpenses ?? 0 }}
             </span>
           </div>
 
-        @if (home?.budget?.overBudget > 0) {
+          @if (home?.budget?.availibeFunds?.overBudget > 0) {
           <!-- over budget -->
           <div class="min-w-[120px]">
             <p
@@ -200,11 +216,12 @@
               Over Budget
             </p>
             <span class="text-xl font-bold block">
-              {{ home?.budget?.overBudget ?? 0 }}
+              {{ home?.budget?.availibeFunds?.overBudget ?? 0 }}
             </span>
           </div>
-          } 
-          <!-- Target -->
+          }
+
+          <!-- Net Target -->
           <div class="min-w-[120px]">
             <p
               class="bg-yellow-100 text-yellow-800 text-xs font-medium px-1 py-0.5 rounded-sm mb-3"
@@ -212,9 +229,26 @@
               Target
             </p>
             <span class="text-xl font-bold block">
-              ${{ home?.budget?.otherExpensesTarget ?? 0 }}
+              ${{ home?.budget?.availibeFunds?.netOtherExpensesTarget ?? 0 }}
             </span>
           </div>
+
+          @if (
+            home?.budget?.availibeFunds?.totalOtherExpensesTarget !==
+            home?.budget?.availibeFunds?.netOtherExpensesTarget
+          ) {
+          <!-- Total Target -->
+          <div class="min-w-[120px]">
+            <p
+              class="bg-orange-100 text-orange-800 text-xs font-medium px-1 py-0.5 rounded-sm mb-3"
+            >
+              Total Target
+            </p>
+            <span class="text-xl font-bold block">
+              ${{ home?.budget?.availibeFunds?.totalOtherExpensesTarget ?? 0 }}
+            </span>
+          </div>
+          }
         </a>
 
         <div

@@ -1,12 +1,18 @@
 import { BudgetProgress } from './BudgetProgress';
 
+export interface AvailibeFunds {
+  otherExpenses: number;
+  overBudget: number;
+  netAvailableFunds: number;
+  totalAvailableFunds: number;
+  netOtherExpensesTarget: number;
+  totalOtherExpensesTarget: number;
+}
+
 export interface HomeBudget {
   budgetProgress: BudgetProgress[];
   currentCash?: BudgetProgress | null;
-  otherExpenses: number;
-  overBudget: number;
-  availableFunds: number;
-  otherExpensesTarget: number;
+  availibeFunds?: AvailibeFunds | null;
   totalRemains: number;
   currentCashBudgetAfterRemian: number;
 }
