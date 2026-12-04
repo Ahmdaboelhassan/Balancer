@@ -9,10 +9,17 @@ export interface AvailibeFunds {
   totalOtherExpensesTarget: number;
 }
 
+export interface SavingTargetStattictisDto {
+  today: number;
+  thisWeek: number;
+  last3Days: number;
+  currentCashBudgetAfterRemian: number;
+  totalRemains: number;
+}
+
 export interface HomeBudget {
+  currentCashRecentSpent?: SavingTargetStattictisDto | null;
   budgetProgress: BudgetProgress[];
   currentCash?: BudgetProgress | null;
   availibeFunds?: AvailibeFunds | null;
-  totalRemains: number;
-  currentCashBudgetAfterRemian: number;
 }

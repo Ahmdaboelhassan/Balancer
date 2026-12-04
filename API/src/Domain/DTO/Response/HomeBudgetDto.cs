@@ -4,9 +4,18 @@ public class HomeBudgetDto
 {
    public IEnumerable<BudgetAccountDTO>? BudgetProgress { get; set;}
    public BudgetAccountDTO? CurrentCash { get; set; }
+   public SavingTargetStattictisDto? CurrentCashRecentSpent { get; set; }
    public AvailibeFundsDto? AvailibeFunds { get; set; }
-   public decimal CurrentCashBudgetAfterRemian { get; set;}
-   public decimal TotalRemains { get; set; }
+
+
+    public class SavingTargetStattictisDto
+    {
+        public decimal Today { get; set; }
+        public decimal ThisWeek { get; set; }
+        public decimal Last3Days { get; set; }
+        public decimal CurrentCashBudgetAfterRemian { get; set; }
+        public decimal TotalRemains { get; set; }
+    }
 
     public class AvailibeFundsDto
     {
