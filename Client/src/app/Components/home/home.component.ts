@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { BaseChartDirective } from 'ng2-charts';
 import { AccountsBalance } from '../../Interfaces/Response/AccountsBalance';
-import { CurrencyPipe, NgClass, NgStyle } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgClass, NgStyle } from '@angular/common';
 import { HomeService } from '../../Services/home.service';
 import { Title } from '@angular/platform-browser';
 import { Home } from '../../Interfaces/Response/Home';
@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
     BaseChartDirective,
     BudgetBarDirective,
     CurrencyPipe,
+    DecimalPipe,
     NgClass,
     NgStyle,
     RouterLink,
@@ -174,6 +175,10 @@ export class HomeComponent implements OnInit {
 
   get IsCurrentCashShort(): boolean {
     return (this.home?.budget?.currentCash.spent ?? 0) < 0;
+  }
+
+  get EstimatedMoneyNeed(): number {
+    return (this.home?.dayRate ?? 0) * this.timeLeft.days;
   }
 
   CalculateTimeLeft(periodDays) {

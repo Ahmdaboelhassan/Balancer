@@ -30,7 +30,7 @@
     <div class="mt-4">
       <div class="grid grid-cols-4 gap-3">
         <div class="hidden sm:block col-span-4 lg:col-span-3">
-          <div class="bg-white rounded-lg p-5 relative h-[98%]">
+          <div class="bg-white rounded-lg p-5 md:h-[98%] md:min-h-[420px]  relative">
             <button
               class="absolute top-2 right-2 transition-all hover:text-lg"
               (click)="SwitchRevenueAndExpensesChartType()"
@@ -105,29 +105,33 @@
                 <div class="flex flex-col text-nowrap font-medium w-full mt-6">
                 
                   @for (item of budgetProgresses; track $index) {
-                    <div class="mb-6">
-                      <div class="flex justify-between items-center">
+                    @let percent = item.budget ? (item.spent / item.budget) * 100 : 0;
+                    @let left = item.budget - item.spent;
+                    <div class="mb-5">
+                      <div class="flex justify-between items-end gap-2">
                         <p
-                          class="text-smrounded-sm ps-1 pe-4 py-.5 w-full"
+                          class="text-base font-medium truncate"
                           [ngStyle]="{ color: item.color }"
                         >
                           {{ item.displayName }}
                         </p>
-                        <p
-                          class="text-end m-0 text-xl py-1.5 rounded-sm"
-                          [ngStyle]="{ color: item.color }"
-                          [title]="item.percentage + '%'"
-                        >
-                          {{ item.spent }}
-                          <span class="text-xs text-gray-500 transition-all">
-                            /{{ item.budget }}</span
+                        <p class="text-end m-0 shrink-0">
+                          <span
+                            class="text-lg font-semibold"
+                            [ngStyle]="{ color: item.color }"
+                            >{{ item.spent | number: '1.0-0' }}</span
+                          >
+                          <span class="text-xs text-gray-400">
+                            / {{ item.budget | number: '1.0-0' }}</span
                           >
                         </p>
                       </div>
 
-                      <p class="h-1 mt-2 w-full bg-gray-200 relative">
+                      <div
+                        class="h-2 mt-1.5 w-full bg-gray-100 rounded-full overflow-hidden relative"
+                      >
                         <span
-                          class="absolute transition-all left-0 top-0 h-full"
+                          class="absolute transition-all duration-700 left-0 top-0 h-full rounded-full"
                           [ngStyle]="{
                             width: '2%',
                             backgroundColor: item.color,
@@ -137,7 +141,31 @@
                           [target]="item.budget"
                         >
                         </span>
-                      </p>
+                      </div>
+
+                      <div
+                        class="flex justify-between items-center mt-1 text-[11px]"
+                      >
+                        <span
+                          class="font-semibold px-1.5 rounded-full"
+                          [ngStyle]="{
+                            color: item.color,
+                            backgroundColor:
+                              'color-mix(in srgb, ' + item.color + ' 15%, transparent)',
+                          }"
+                        >
+                          {{ percent | number: '1.0-0' }}%
+                        </span>
+                        @if (left >= 0) {
+                          <span class="text-gray-500">
+                            {{ left | number: '1.0-0' }} left
+                          </span>
+                        } @else {
+                          <span class="text-red-600 font-medium">
+                            {{ -left | number: '1.0-0' }} over
+                          </span>
+                        }
+                      </div>
                     </div>
                   }
                 </div>
@@ -261,12 +289,11 @@
         </div>
       </div>
       <div
-        class="bg-white rounded-lg px-5 flex col-span-3 lg:col-span-1 justify-between items-center shadow-sm  lg:hover:shadow-lg transition-all  h-[100px]"
+        class="bg-white rounded-lg px-5 flex col-span-3 lg:col-span-1 items-center shadow-sm lg:hover:shadow-lg transition-all h-[100px]"
       >
         <a
           #budgetContainer
-          class="cursor-pointer block py-5 gap-2 overflow-y-auto [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 h-[100px]"
-          style="max-width: 75%"
+          class="cursor-pointer block w-full py-5 overflow-y-auto [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 h-[100px]"
           [routerLink]="['/AccountStatement/Get']"
           [queryParams]="{
             account: home.budget?.currentCash?.accountId,
@@ -275,92 +302,108 @@
             to: endOfMonth,
           }"
           target="_blank"
-         >
-          <p class="text-sm text-gray-600 mb-2 truncate">
-            {{ home.budget?.currentCash?.displayName ?? "Save Target" }}
-          </p>
-          <span
-            class="text-xl font-bold"
-            [ngClass]="IsCurrentCashShort ? 'text-red-600' : 'text-green-700'"
-          >
-            {{ (home.budget?.currentCash?.spent ?? 0) | currency }}
-          </span>
-      <div class="flex gap-1 mt-10 text-xs text-gray-500">
-        <span>
-          <span class="inline-block bg-sky-100 text-sky-700 w-[95px] p-1 font-medium">
-            Today
-          </span>
-          <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCashRecentSpent?.today ?? 0) | currency }}
-          </p>
-        </span>
-
-        <span>
-          <span class="inline-block bg-violet-100 text-violet-700 w-[95px] p-1 font-medium">
-            Last 3 Days
-          </span>
-          <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCashRecentSpent?.last3Days ?? 0) | currency }}
-          </p>
-        </span>
-
-        <span>
-          <span class="inline-block bg-pink-100 text-pink-700 w-[95px] p-1 font-medium">
-            Current Period
-          </span>
-          <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCashRecentSpent?.currentPeriod ?? 0) | currency }}
-          </p>
-        </span>
-      </div>
-      <div class="flex gap-1 mt-6 text-xs text-gray-500">
-        <span>
-          <span class="inline-block bg-blue-100 text-blue-700 w-[95px] p-1  font-medium">
-            Target
-          </span>
-          <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCash?.budget ?? 0) | currency }}
-          </p>
-        </span>
-
-        <span>
-          <span class="inline-block bg-amber-100 text-amber-700 w-[95px]  p-1  font-medium">
-            Remains
-          </span>
-          <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCashRecentSpent?.totalRemains ?? 0) | currency }}
-          </p>
-        </span>
-
-        <span>
-          <span class="inline-block bg-green-100 text-green-700 w-[100px] text-xs p-1 font-medium">
-            After Remains
-          </span>
-          <p class="font-semibold text-gray-700 mt-2 text-sm">
-            {{ (home.budget?.currentCashRecentSpent?.currentCashBudgetAfterRemian ?? 0) | currency }}
-          </p>
-        </span>
-      </div>
-        </a>
-        <div
-          class="rounded-3xl ms-3 shrink-0 flex justify-center items-center text-white transition-colors"
-          [ngClass]="IsCurrentCashShort ? 'bg-red-500' : 'bg-green-500'"
-          style="height: 60px; width: 60px"
         >
-          <i class="{{ icons[5] }} fa-2xl"></i>
-        </div>
+          <!-- Header: title + amount on the left, icon on the right -->
+          <div class="flex justify-between items-center gap-3">
+            <div class="min-w-0">
+              <p class="text-sm text-gray-600 mb-2 truncate">
+                {{ home.budget?.currentCash?.displayName ?? "Save Target" }}
+              </p>
+              <span
+                class="text-xl font-bold"
+                [ngClass]="IsCurrentCashShort ? 'text-red-600' : 'text-green-700'"
+              >
+                {{ (home.budget?.currentCash?.spent ?? 0) | currency }}
+              </span>
+            </div>
+            <div
+              class="rounded-3xl shrink-0 flex justify-center items-center text-white transition-colors"
+              [ngClass]="IsCurrentCashShort ? 'bg-red-500' : 'bg-green-500'"
+              style="height: 60px; width: 60px"
+            >
+              <i class="{{ icons[5] }} fa-2xl"></i>
+            </div>
+          </div>
+
+          <!-- Stats: full card width -->
+          <div class="grid grid-cols-3 gap-1 mt-10 text-xs text-gray-500">
+            <div>
+              <span class="block bg-sky-100 text-sky-700 p-1 font-medium truncate">
+                Today
+              </span>
+              <p class="font-semibold text-gray-700 mt-2 text-sm">
+                {{ (home.budget?.currentCashRecentSpent?.today ?? 0) | currency }}
+              </p>
+            </div>
+
+            <div>
+              <span class="block bg-violet-100 text-violet-700 p-1 font-medium truncate">
+                Last 3 Days
+              </span>
+              <p class="font-semibold text-gray-700 mt-2 text-sm">
+                {{ (home.budget?.currentCashRecentSpent?.last3Days ?? 0) | currency }}
+              </p>
+            </div>
+
+            <div>
+              <span class="block bg-pink-100 text-pink-700 p-1 font-medium truncate">
+                Current Period
+              </span>
+              <p class="font-semibold text-gray-700 mt-2 text-sm">
+                {{ (home.budget?.currentCashRecentSpent?.currentPeriod ?? 0) | currency }}
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1 mt-6 text-xs text-gray-500">
+            <div>
+              <span class="block bg-blue-100 text-blue-700 p-1 font-medium truncate">
+                Target
+              </span>
+              <p class="font-semibold text-gray-700 mt-2 text-sm">
+                {{ (home.budget?.currentCash?.budget ?? 0) | currency }}
+              </p>
+            </div>
+
+            <div>
+              <span class="block bg-amber-100 text-amber-700 p-1 font-medium truncate">
+                Remains
+              </span>
+              <p class="font-semibold text-gray-700 mt-2 text-sm">
+                {{ (home.budget?.currentCashRecentSpent?.totalRemains ?? 0) | currency }}
+              </p>
+            </div>
+
+            <div>
+              <span class="block bg-green-100 text-green-700 p-1 font-medium truncate">
+                After Remains
+              </span>
+              <p class="font-semibold text-gray-700 mt-2 text-sm">
+                {{ (home.budget?.currentCashRecentSpent?.currentCashBudgetAfterRemian ?? 0) | currency }}
+              </p>
+            </div>
+          </div>
+        </a>
       </div>
       <div
         class="bg-white rounded-lg col-span-3 lg:col-span-1 flex justify-between items-center shadow-sm p-5 lg:hover:shadow-lg transition-all"
       >
         <div class="info">
-          <p class="text-sm text-gray-600 mb-2">Time Left For The Month</p>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <p class="text-sm text-gray-600">Remaining This Month</p>
+            <span
+              class="inline-flex items-center gap-1 bg-yellow-50 text-yellow-800 ring-1 ring-yellow-200 rounded px-1 text-xs"
+              [title]="(home.dayRate ?? 0 | currency) + ' / day × ' + timeLeft.days + ' days'"
+            >
+              <i class="fa-solid fa-coins text-yellow-500 text-[10px]"></i>
+              <span class="font-bold">{{ EstimatedMoneyNeed | currency }}</span>
+            </span>
+          </div>
           <p>
             <span class="text-xl font-bold me-1">{{ timeLeft.days }}</span>
             <span class="text-sm text-gray-500 me-3">Days</span>
 
             <span class="text-xl font-bold me-1">{{ timeLeft.periods }}</span>
-            <span class="text-sm text-gray-500 me-3">Periods</span>
+            <span class="text-sm text-gray-500">Periods</span>
           </p>
         </div>
         <div
