@@ -176,23 +176,13 @@ public class HomeService : IHomeService
         var totalRemains = budgetProgress.Where(d => d.Spent < d.Budget).Sum(d => d.Budget - d.Spent);
 
         // Saving Target is calculated separately, its budget is the Total Revenue
-        BudgetAccountDTO? currentCash = null;
-        HomeBudgetDto.SavingTargetStattictisDto? currentCashRecentSpent = null;
+        CurrentCashDto? currentCash = null;
 
         if (dashboard.SavingTargetAccount != null)
         {
             var savingTargetSpent = groupedJournals
                 .Where(d => d.AccountNumber.StartsWith(dashboard.SavingTargetAccount.AccountNumber))
                 .Sum(d => d.Total);
-
-            currentCash = new BudgetAccountDTO
-            {
-                AccountId = dashboard.SavingTargetAccount.AccountId,
-                DisplayName = dashboard.SavingTargetAccount.DisplayName ?? dashboard.SavingTargetAccount.AccountName,
-                Budget = dashboard.TotalRevenue,
-                Spent = savingTargetSpent,
-                Percentage = dashboard.TotalRevenue != 0 ? Math.Round((savingTargetSpent / dashboard.TotalRevenue) * 100) : 0,
-            };
 
             var today = current.Date;
 
@@ -209,13 +199,17 @@ public class HomeService : IHomeService
 
             decimal SumFrom(DateTime from) => recentDetails.Where(d => d.Date >= from).Sum(d => d.Amount);
 
-            currentCashRecentSpent = new HomeBudgetDto.SavingTargetStattictisDto
+            currentCash = new CurrentCashDto
             {
+                AccountId = dashboard.SavingTargetAccount.AccountId,
+                DisplayName = dashboard.SavingTargetAccount.DisplayName ?? dashboard.SavingTargetAccount.AccountName,
+                Budget = dashboard.TotalRevenue,
+                Spent = savingTargetSpent,
                 Today = SumFrom(today),
                 CurrentPeriod = SumFrom(periodStart),
                 Last3Days = SumFrom(last3DaysStart),
                 TotalRemains = totalRemains,
-                CurrentCashBudgetAfterRemian = currentCash.Spent - Math.Max(0, availableFunds) - totalRemains,
+                BudgetAfterRemain = savingTargetSpent - Math.Max(0, availableFunds) - totalRemains,
             };
         }
 
@@ -223,7 +217,6 @@ public class HomeService : IHomeService
         {
             BudgetProgress = budgetProgress.Where(d => d.Spent < d.Budget),
             CurrentCash = currentCash,
-            CurrentCashRecentSpent = currentCashRecentSpent,
             OverBudget = overBudget,
             OtherExpenses = otherExpenses,
             AvailableFunds = availableFunds,

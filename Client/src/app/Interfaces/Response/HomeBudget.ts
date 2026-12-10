@@ -1,17 +1,20 @@
 import { BudgetProgress } from './BudgetProgress';
 
-export interface SavingTargetStattictisDto {
+export interface CurrentCash {
+  accountId: number;
+  displayName: string;
+  budget: number;
+  spent: number;
   today: number;
   currentPeriod: number;
   last3Days: number;
-  currentCashBudgetAfterRemian: number;
   totalRemains: number;
+  budgetAfterRemain: number;
 }
 
 export interface HomeBudget {
-  currentCashRecentSpent?: SavingTargetStattictisDto | null;
   budgetProgress: BudgetProgress[];
-  currentCash?: BudgetProgress | null;
+  currentCash?: CurrentCash | null;
   otherExpenses: number;
   overBudget: number;
   availableFunds: number;

@@ -1,6 +1,7 @@
 <app-date-range (dates)="GetBudgetSummary($event)"></app-date-range>
 
 @for (grid of accountGrids; track grid.title) {
+@if (grid.accounts.length > 0) {
 <div class="bg-white rounded-xl overflow-auto" [ngClass]="$first ? 'mt-2' : 'mt-3'">
   <table class="w-full text-sm text-left rtl:text-right text-gray-500">
     <tr class="text-xs text-white uppercase bg-slate-800">
@@ -105,7 +106,9 @@
   </table>
 </div>
 }
+}
 
+@if (periods.length > 0) {
 <div class="bg-white mt-3 rounded-xl overflow-auto">
   <table class="w-full text-sm text-left rtl:text-right text-gray-500">
     <tr class="text-xs text-white uppercase bg-slate-800">
@@ -157,7 +160,9 @@
     }
   </table>
 </div>
+}
 
+@if (savings.length > 0) {
 <div class="bg-white mt-3 rounded-xl overflow-auto">
   <table class="w-full text-sm text-left rtl:text-right text-gray-500">
     <tr class="text-xs text-white uppercase bg-slate-800">
@@ -226,3 +231,4 @@
     }
   </table>
 </div>
+}

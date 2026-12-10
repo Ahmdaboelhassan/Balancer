@@ -298,7 +298,7 @@
                 Today
               </span>
               <p class="font-semibold text-gray-700 mt-2 text-sm">
-                {{ (home.budget?.currentCashRecentSpent?.today ?? 0) | currency }}
+                {{ (home.budget?.currentCash?.today ?? 0) | currency }}
               </p>
             </div>
 
@@ -307,7 +307,7 @@
                 Last 3 Days
               </span>
               <p class="font-semibold text-gray-700 mt-2 text-sm">
-                {{ (home.budget?.currentCashRecentSpent?.last3Days ?? 0) | currency }}
+                {{ (home.budget?.currentCash?.last3Days ?? 0) | currency }}
               </p>
             </div>
 
@@ -316,7 +316,7 @@
                 Current Period
               </span>
               <p class="font-semibold text-gray-700 mt-2 text-sm">
-                {{ (home.budget?.currentCashRecentSpent?.currentPeriod ?? 0) | currency }}
+                {{ (home.budget?.currentCash?.currentPeriod ?? 0) | currency }}
               </p>
             </div>
           </div>
@@ -335,7 +335,7 @@
                 Remains
               </span>
               <p class="font-semibold text-gray-700 mt-2 text-sm">
-                {{ (home.budget?.currentCashRecentSpent?.totalRemains ?? 0) | currency }}
+                {{ (home.budget?.currentCash?.totalRemains ?? 0) | currency }}
               </p>
             </div>
 
@@ -344,7 +344,7 @@
                 After Remains
               </span>
               <p class="font-semibold text-gray-700 mt-2 text-sm">
-                {{ (home.budget?.currentCashRecentSpent?.currentCashBudgetAfterRemian ?? 0) | currency }}
+                {{ (home.budget?.currentCash?.budgetAfterRemain ?? 0) | currency }}
               </p>
             </div>
           </div>

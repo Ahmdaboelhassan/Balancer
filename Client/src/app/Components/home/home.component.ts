@@ -32,7 +32,6 @@ export class HomeComponent implements OnInit {
   endOfMonth: string;
 
   budgetProgresses: BudgetProgress[];
-  currentCash: BudgetProgress | null = null;
 
   // Bar Chart
   RevenuesAndExpensesChart = signal({});
@@ -82,7 +81,6 @@ export class HomeComponent implements OnInit {
       next: (result) => {
         this.home = result;
         this.budgetProgresses = this.GetBudgetProgress(this.home, false);
-        this.currentCash = result.budget.currentCash;
         this.balances.set(result.accountsSummary);
         this.InitializeLineChart(result.lastPeriods);
         this.IntializePieChart(result.journalsTypesSummary);
@@ -174,7 +172,7 @@ export class HomeComponent implements OnInit {
   }
 
   get IsCurrentCashShort(): boolean {
-    return (this.home?.budget?.currentCash.spent ?? 0) < 0;
+    return (this.home?.budget?.currentCash?.spent ?? 0) < 0;
   }
 
   get EstimatedMoneyNeed(): number {
