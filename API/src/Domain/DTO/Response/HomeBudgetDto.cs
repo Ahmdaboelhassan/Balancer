@@ -1,11 +1,14 @@
-﻿namespace Domain.DTO.Response;
+namespace Domain.DTO.Response;
 
 public class HomeBudgetDto
 {
    public IEnumerable<BudgetAccountDTO>? BudgetProgress { get; set;}
    public BudgetAccountDTO? CurrentCash { get; set; }
    public SavingTargetStattictisDto? CurrentCashRecentSpent { get; set; }
-   public AvailibeFundsDto? AvailibeFunds { get; set; }
+   public decimal OtherExpenses { get; set; }
+   public decimal OverBudget { get; set; }
+   public decimal AvailableFunds { get; set; }
+   public decimal Target { get; set; }
 
 
     public class SavingTargetStattictisDto
@@ -15,16 +18,5 @@ public class HomeBudgetDto
         public decimal Last3Days { get; set; }
         public decimal CurrentCashBudgetAfterRemian { get; set; }
         public decimal TotalRemains { get; set; }
-    }
-
-    public class AvailibeFundsDto
-    {
-        public decimal OtherExpenses { get; set; }
-        public decimal OverBudget { get; set; }
-        public decimal NetAvailableFunds { get; set; }
-        public decimal TotalAvailableFunds { get; set; }
-        public decimal NetOtherExpensesTarget { get; set; }
-        public decimal TotalOtherExpensesTarget { get; set; }
-
     }
 }

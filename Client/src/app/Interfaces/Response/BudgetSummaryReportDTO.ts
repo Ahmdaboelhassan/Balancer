@@ -19,6 +19,7 @@ export interface BudgetSummaryReportDTO {
   periods: BudgetSummaryDTO[];
   payOnceAccounts: BudgetSummaryDTO[];
   incrementalAccounts: BudgetSummaryDTO[];
-  outSideBudgetAccounts: BudgetSummaryDTO[];
+  monthPlanAccounts: BudgetSummaryDTO[];
+  outSideBudgetAccounts:BudgetSummaryDTO[];
   savings: BudgetSummaryDTO[];
 }

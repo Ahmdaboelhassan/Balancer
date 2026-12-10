@@ -224,14 +224,10 @@ public class HomeService : IHomeService
             BudgetProgress = budgetProgress.Where(d => d.Spent < d.Budget),
             CurrentCash = currentCash,
             CurrentCashRecentSpent = currentCashRecentSpent,
-            AvailibeFunds = new HomeBudgetDto.AvailibeFundsDto {
-                OverBudget = overBudget,
-                OtherExpenses = otherExpenses,
-                NetAvailableFunds = availableFunds,
-                TotalAvailableFunds = availableFunds,
-                NetOtherExpensesTarget = otherExpneseTargets,
-                TotalOtherExpensesTarget = otherExpneseTargets,
-            }
+            OverBudget = overBudget,
+            OtherExpenses = otherExpenses,
+            AvailableFunds = availableFunds,
+            Target = otherExpneseTargets,
         };
     }
     private async Task<IEnumerable<decimal>> GetLastPeriodsBalancesAsync(int count)
@@ -360,7 +356,7 @@ public class HomeService : IHomeService
             PeriodDays = 0,
             Budget = new HomeBudgetDto
             {
-                AvailibeFunds = new HomeBudgetDto.AvailibeFundsDto(),
+                AvailableFunds = 0,
                 BudgetProgress = new List<BudgetAccountDTO> {
                     new BudgetAccountDTO {
                         Budget = 0,

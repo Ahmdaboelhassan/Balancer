@@ -24,6 +24,7 @@ public class BudgetSummaryReportDTO
     public IEnumerable<BudgetSummaryDTO> Periods { get; set; } = new List<BudgetSummaryDTO>();
     public IEnumerable<BudgetSummaryDTO> PayOnceAccounts { get; set; } = new List<BudgetSummaryDTO>();
     public IEnumerable<BudgetSummaryDTO> IncrementalAccounts { get; set; } = new List<BudgetSummaryDTO>();
+    public IEnumerable<BudgetSummaryDTO> MonthPlanAccounts { get; set; } = new List<BudgetSummaryDTO>();
     public IEnumerable<BudgetSummaryDTO> OutSideBudgetAccounts { get; set; } = new List<BudgetSummaryDTO>();
     public IEnumerable<BudgetSummaryDTO> Savings { get; set; } = new List<BudgetSummaryDTO>();
 }

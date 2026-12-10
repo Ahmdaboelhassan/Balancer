@@ -435,15 +435,15 @@ public class ReportService : IReportService
             .Where(d => d.TypeId != BudgetAccountTypes.MonthPlan && d.PaidMethodId == PaidMethods.Incrementals)
             .Select(d => d.Summary);
 
-        // Other expenses are the not budget expenses, so they are listed with the out side budget accounts
-        var outSideBudgetAccounts = budgetProgress
+        // Month plan accounts are listed in their own table
+        var monthPlanAccounts = budgetProgress
             .Where(d => d.TypeId == BudgetAccountTypes.MonthPlan)
             .Select(d => d.Summary)
             .ToList();
-           
-        var outSideBudgetAccountsSum = outSideBudgetAccounts.Sum(d => d.Budget);
 
-        var otherExpensesTarget = dashboardSettings.OtherExpensesTarget + dashboardSettings.AddOnExpensesTarget + (outSideBudgetAccountsSum ?? 0);
+        var monthPlanAccountsSum = monthPlanAccounts.Sum(d => d.Budget);
+
+        var otherExpensesTarget = dashboardSettings.OtherExpensesTarget + dashboardSettings.AddOnExpensesTarget + (monthPlanAccountsSum ?? 0);
 
         var otherExpensesSummary = new BudgetSummaryDTO
         {
@@ -457,7 +457,9 @@ public class ReportService : IReportService
             RemainPercentage = otherExpensesTarget != 0 ? Math.Round(((otherExpensesTarget - otherExpenses) / otherExpensesTarget) * 100) : 0,
         };
 
-        outSideBudgetAccounts.Add(otherExpensesSummary);
+        // Other expenses are the not budget expenses, so they are the only out side budget row
+        var outSideBudgetAccounts = new List<BudgetSummaryDTO> { otherExpensesSummary };
+
         // SAVING TARGET (same as Home, its budget is the Total Revenue)
         var savings = new List<BudgetSummaryDTO>();
 
@@ -488,6 +490,7 @@ public class ReportService : IReportService
             Periods = periodSummaries,
             PayOnceAccounts = AddBudgetSummaryTotal(payOnceAccounts),
             IncrementalAccounts = AddBudgetSummaryTotal(incrementalAccounts),
+            MonthPlanAccounts = AddBudgetSummaryTotal(monthPlanAccounts),
             OutSideBudgetAccounts = AddBudgetSummaryTotal(outSideBudgetAccounts),
             Savings = savings
         };

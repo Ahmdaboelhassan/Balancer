@@ -65,6 +65,7 @@ export class BudgetSummaryComponent {
         this.accountGrids = [
           { title: 'Pay Once', accounts: result.payOnceAccounts ?? [] },
           { title: 'Incremental', accounts: result.incrementalAccounts ?? [] },
+          { title: 'Month Plan', accounts: result.monthPlanAccounts ?? [] },
           {
             title: 'Out Side Budget',
             accounts: result.outSideBudgetAccounts ?? [],
