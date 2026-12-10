@@ -86,6 +86,15 @@ public class Repository<T> : IRepository<T> where T : class
         return query;
     }
 
+    public Task<O?> SelectFirstOrDefault<O>(Expression<Func<T, bool>> criteria, Expression<Func<T, O>> columns)
+    {
+        return _set
+            .AsNoTracking()
+            .Where(criteria)
+            .Select(columns)
+            .FirstOrDefaultAsync();
+    }
+
     public Task<List<O>> SelectAllOrderBy<O, k>(Expression<Func<T, bool>> criteria, Expression<Func<T, O>> columns, Expression<Func<T, k>> orderBy)
     {
         var query = _set

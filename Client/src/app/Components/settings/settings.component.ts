@@ -68,6 +68,7 @@ export class SettingsComponent implements OnInit {
       currentCashAccount: [settings.currentCashAccount ?? ''],
       liabilitiesAccount: [settings.liabilitiesAccount ?? ''],
       notBudgetCostCenter: [settings.notBudgetCostCenter ?? ''],
+      monthPlanCostCenter: [settings.monthPlanCostCenter ?? ''],
       banksAccount: [settings.banksAccount ?? ''],
       drawersAccount: [settings.drawersAccount ?? ''],
       investmentAccount: [settings.investmentAccount ?? ''],

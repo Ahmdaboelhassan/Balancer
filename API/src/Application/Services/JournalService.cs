@@ -119,10 +119,15 @@ internal class JournalService : IJournalService
 
         if (DTO.filterByKey)
         {
-            if (DTO.key.StartsWith("C:"))
+            if (DTO.key!.StartsWith("C:") || DTO.key.StartsWith("c:"))
             {
                 var parsedKey = DTO.key.Substring(2, DTO.key.Length - 2).Trim();
                 query = query.Where(j => j.Code.ToString().Equals(parsedKey));
+            }
+            else if (DTO.key!.StartsWith("A:") || DTO.key.StartsWith("a:"))
+            {
+                var parsedKey = DTO.key.Substring(2, DTO.key.Length - 2).Trim();
+                query = query.Where(j => j.Amount.ToString().Equals(parsedKey));
             }
             else
             {
@@ -647,27 +652,29 @@ internal class JournalService : IJournalService
     }
     public async Task<int?> GetCostCenter(Account debitAccount)
     {
-        var setting = await _uow.Settings.GetFirst();
+        var setting = await _uow.Settings.SelectFirstOrDefault(d => true, 
+            s => new 
+            {
+                ExpensesAccountNumber = s.ExpensesAccountNavigation != null ? s.ExpensesAccountNavigation.Number : null,
+                FixedAssetsAccountNumber = s.FixedAssetsAccountNavigation != null ? s.FixedAssetsAccountNavigation.Number : null,
+                NotBudgetCostCenterId = s.NotBudgetCostCenter,
+                MonthPlanCostCenterId = s.MonthPlanCostCenter
+            }
+        );
 
-        if (setting is null || setting.NotBudgetCostCenter is null)
-            return null;
+        if (setting is null || setting.ExpensesAccountNumber is null || setting.FixedAssetsAccountNumber is null) return null;
 
-        var outBudgetAccountIds = new int[]
+        string[] outBudgetAccountNumbers = [setting.ExpensesAccountNumber, setting.FixedAssetsAccountNumber];
+
+        if (outBudgetAccountNumbers.Any(debitAccount.Number.StartsWith))
         {
-            setting.ExpensesAccount.GetValueOrDefault(),
-            setting.FixedAssetsAccount.GetValueOrDefault()
-        };
+            var budgetAccount = await _uow.BudgetAccounts.SelectFirstOrDefault(d => debitAccount.Id == d.AccountId, d => new { d.Account.Number , d.TypeId});
+            
+            if (budgetAccount is null && setting.NotBudgetCostCenterId.HasValue)
+                return setting.NotBudgetCostCenterId;
 
-        var outBudgetAccountNumbers = await _uow.Accounts.SelectAll(a => outBudgetAccountIds.Contains(a.Id), a => a.Number);
-        
-        if (outBudgetAccountNumbers.Count != outBudgetAccountIds.Count())
-            return null;
-
-        var budgetAccountNumbers = await _uow.BudgetAccounts.SelectAll(d => d.TypeId != BudgetAccountTypes.OutSideBudget, d => d.Account.Number);
-        
-        if (outBudgetAccountNumbers.Any(d => debitAccount.Number.StartsWith(d))
-            && !budgetAccountNumbers.Any(d => debitAccount.Number.StartsWith(d))){
-            return setting.NotBudgetCostCenter;
+            if (budgetAccount?.TypeId == BudgetAccountTypes.MonthPlan && setting.MonthPlanCostCenterId.HasValue)
+                return setting.MonthPlanCostCenterId;
         }
 
         return null; 

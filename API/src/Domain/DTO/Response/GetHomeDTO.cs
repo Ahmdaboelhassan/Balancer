@@ -12,6 +12,7 @@ public class GetHomeDTO
     public IEnumerable<string>? MonthsNames{ get; set; }
     public HomeBudgetDto? Budget { get; set; }
     public int? OutSideBudgetCostCenterId { get; set; }
+    public int? MonthPlanCostCenterId { get; set; }
     public decimal DayRate { get; set; }
     public decimal PeriodDays { get; set; }
 }

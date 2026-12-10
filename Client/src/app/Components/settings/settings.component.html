@@ -127,10 +127,22 @@
             </ng-select>
           </div>
           <div class="form-group">
-            <label for="notBudgetCostCenter">Not-Budget Cost Center</label>
+            <label for="notBudgetCostCenter">Outside Budget Cost Center</label>
             <select
               class="form-control w-full"
               formControlName="notBudgetCostCenter"
+            >
+              <option value="">---- Not Selected ----</option>
+              <option *ngFor="let cost of costCenters" [value]="cost.id">
+                {{ cost.name }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="monthPlanCostCenter">Month Plan Cost Center</label>
+            <select
+              class="form-control w-full"
+              formControlName="monthPlanCostCenter"
             >
               <option value="">---- Not Selected ----</option>
               <option *ngFor="let cost of costCenters" [value]="cost.id">

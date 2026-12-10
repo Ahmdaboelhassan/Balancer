@@ -5,5 +5,5 @@ public enum BudgetAccountTypes
     HighPriority = 2,
     LowPriority = 3,
     AveragePriority = 4,
-    OutSideBudget = 5,
+    MonthPlan = 5,
 }

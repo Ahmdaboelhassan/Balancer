@@ -428,16 +428,16 @@ public class ReportService : IReportService
         // TOTAL ACCOUNTS SUMMARY
 
         var payOnceAccounts = budgetProgress
-            .Where(d => d.TypeId != BudgetAccountTypes.OutSideBudget && d.PaidMethodId == PaidMethods.Once)
+            .Where(d => d.TypeId != BudgetAccountTypes.MonthPlan && d.PaidMethodId == PaidMethods.Once)
             .Select(d => d.Summary);
 
         var incrementalAccounts = budgetProgress
-            .Where(d => d.TypeId != BudgetAccountTypes.OutSideBudget && d.PaidMethodId == PaidMethods.Incrementals)
+            .Where(d => d.TypeId != BudgetAccountTypes.MonthPlan && d.PaidMethodId == PaidMethods.Incrementals)
             .Select(d => d.Summary);
 
         // Other expenses are the not budget expenses, so they are listed with the out side budget accounts
         var outSideBudgetAccounts = budgetProgress
-            .Where(d => d.TypeId == BudgetAccountTypes.OutSideBudget)
+            .Where(d => d.TypeId == BudgetAccountTypes.MonthPlan)
             .Select(d => d.Summary)
             .ToList();
            

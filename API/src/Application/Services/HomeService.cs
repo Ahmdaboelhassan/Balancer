@@ -4,12 +4,8 @@ using Domain.Enums;
 using Domain.IRepository;
 using Domain.IServices;
 using Domain.Static;
-using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
-using System.Collections;
 using System.Globalization;
-using System.Text;
 
 namespace Application.Services;
 
@@ -28,41 +24,43 @@ public class HomeService : IHomeService
         await using var scope = _scope.CreateAsyncScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var dashboard = await unitOfWork.DashboardSettings.GetFirst(nameof(DashboardSettings.SavingTargetAccount));
-        var settings = await unitOfWork.Settings.GetFirst();
-        if (dashboard == null || settings == null)
-            return GetEmptyHome();
-
-        var accountIds = new[]
-        {
-            dashboard.Account1,
-            dashboard.Account2,
-            dashboard.Account3,
-            dashboard.Account4,
-            settings.ExpensesAccount.GetValueOrDefault(),
-            settings.FixedAssetsAccount.GetValueOrDefault(),
-        };
-
-        var accounts = (await unitOfWork.Accounts.GetAll(x => accountIds.Contains(x.Id))).ToDictionary(a => a.Id, a => a);
-
-        if (accounts.Count() < 4)
-            return GetEmptyHome();
-
         var timeZone = TimeZoneInfo.FindSystemTimeZoneById(MagicStrings.TimeZone);
         var current = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
 
-        var otherExpensesAccounts = new HashSet<string>(
-        [
-            accounts[accountIds[4]].Number,
-            accounts[accountIds[5]].Number
-        ]);
+        var dashboard = await unitOfWork.DashboardSettings.SelectFirstOrDefault(d => true, d => new HomeDashboaredDto
+        {
+            Account1 = d.Account1Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account1Navigation.Number, Name = d.Account1Navigation.Name } : null,
+            Account2 = d.Account2Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account2Navigation.Number, Name = d.Account2Navigation.Name } : null,
+            Account3 = d.Account3Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account3Navigation.Number, Name = d.Account3Navigation.Name } : null,
+            Account4 = d.Account4Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account4Navigation.Number, Name = d.Account4Navigation.Name } : null,
+            SavingTargetAccount = d.SavingTargetAccount != null ? new HomeDashboaredSavingTargetAccountDto { AccountId = d.SavingTargetAccount.Id, AccountNumber = d.SavingTargetAccount.Number, AccountName = d.SavingTargetAccount.Name } : null,
+            ApplyOverBudgetToFunds = d.ApplyOverBudgetToFunds,
+            AddOnExpensesTarget = d.AddOnExpensesTarget,
+            OtherExpensesTarget = d.OtherExpensesTarget,
+            TotalRevenue = d.TotalRevenue,
+            TotalIncome = d.TotalIncome,
+        });
 
+        var settings = await unitOfWork.Settings.SelectFirstOrDefault(s => true, s => new HomeDashboaredSettingsDto
+        {
+            ExpensesAccountNumber = s.ExpensesAccountNavigation != null ? s.ExpensesAccountNavigation.Number : null,
+            FixedAssetAccountNumber = s.FixedAssetsAccountNavigation != null ? s.FixedAssetsAccountNavigation.Number : null,
+            OutsideBudgetCostCenter = s.NotBudgetCostCenter,
+            MonthPlanCostCenter = s.MonthPlanCostCenter,
+            DefaultDayRate = s.DefaultDayRate,
+            DefaultPeriodDays = s.DefaultPeriodDays
+        });
+
+        if (dashboard == null || settings == null)
+            return GetEmptyHome();
+
+        // Get 4 accounts balances in parallel
         var accountsBalancesTasks = new[]
         {
-            GetDashboardAccountBalance(accounts[accountIds[0]]),
-            GetDashboardAccountBalance(accounts[accountIds[1]]),
-            GetDashboardAccountBalance(accounts[accountIds[2]]),
-            GetDashboardAccountBalance(accounts[accountIds[3]]),
+            GetDashboardAccountBalance(dashboard.Account1),
+            GetDashboardAccountBalance(dashboard.Account2),
+            GetDashboardAccountBalance(dashboard.Account3),
+            GetDashboardAccountBalance(dashboard.Account4),
         };
 
         var balances = await Task.WhenAll(accountsBalancesTasks);
@@ -77,8 +75,8 @@ public class HomeService : IHomeService
         // Bar Chart
         var lastMonthsJournalsTask = GetLast12MonthJournalAsync(current);
 
-        // Progress Bar 
-        var GetBudgetProgressTask = GetBudgetProgressAsync(dashboard, settings, otherExpensesAccounts, current);
+        // Get budget progress and over budget
+        var GetBudgetProgressTask = GetBudgetProgressAsync(dashboard, settings, current);
 
         await Task.WhenAll(lastPeriodsTask, journalsTypesSummaryTask, lastMonthsJournalsTask, GetBudgetProgressTask);
 
@@ -93,32 +91,41 @@ public class HomeService : IHomeService
             Budget = GetBudgetProgressTask.Result,
             DayRate = settings.DefaultDayRate,
             PeriodDays = settings.DefaultPeriodDays.GetValueOrDefault(),
-            OutSideBudgetCostCenterId = settings.NotBudgetCostCenter
+            OutSideBudgetCostCenterId = settings.OutsideBudgetCostCenter,
+            MonthPlanCostCenterId = settings.MonthPlanCostCenter
         };
     }
 
-    private async Task<HomeBudgetDto> GetBudgetProgressAsync(DashboardSettings dashboard, Settings settings, HashSet<string> accountSet, DateTime current)
+    private async Task<HomeBudgetDto> GetBudgetProgressAsync(HomeDashboaredDto dashboard, HomeDashboaredSettingsDto settings, DateTime current)
     {
         await using var scope = _scope.CreateAsyncScope();
 
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var currentMonthJournals = (await unitOfWork.JournalDetail
-                   .GetAll(j => (j.Journal.CreatedAt.Month == current.Month && j.Journal.CreatedAt.Year == current.Year), "Journal", "Account", "CostCenters"));
+        // Prepare budget accounts and current month journals
+        var budgetAccounts = await unitOfWork.BudgetAccounts
+            .SelectAll(ac => true, ac => new { AccountNumber = ac.Account.Number, ac.TypeId, ac.Budget, ac.Color, ac.AccountId, ac.DisplayName });
 
-        var budgetAccounts = await unitOfWork.BudgetAccounts.GetAll("Account");
+        var currentMonthJournals = await unitOfWork.JournalDetail
+                   .SelectAll(j => j.Journal.CreatedAt.Month == current.Month && j.Journal.CreatedAt.Year == current.Year, 
+                              d => new { AccountNumber = d.Account.Number, d.Debit, d.Credit, CostCentersIds = d.CostCenters.Select(cc => cc.CostCenterId) });
 
         var groupedJournals = currentMonthJournals 
-                   .GroupBy(j => j.Account.Number)
+                   .GroupBy(j => j.AccountNumber)
                    .Select(j => new { AccountNumber = j.Key, Total = j.Sum(j => j.Debit - j.Credit) });
+
+
+        // Calculate budget progress and over budget
+
+        var otherExpensesAccountNumbers = new[] { settings.ExpensesAccountNumber, settings.FixedAssetAccountNumber }.OfType<string>();
+
+        var IsAccountNumberInAccountSet = (string n) => otherExpensesAccountNumbers.Any(a => n.StartsWith(a));
 
         decimal overBudget = 0;
 
-        var IsAccountNumberInAccountSet = (string n) => accountSet.Any(a => n.StartsWith(a));
-
         var budgetProgress = budgetAccounts
              .GroupJoin(groupedJournals,
-                 ba => ba.Account.Number,
+                 ba => ba.AccountNumber,
                  cmj => cmj.AccountNumber,
                  (ba, cmjGroup) => new { ba, cmjGroup })
              .SelectMany(
@@ -126,11 +133,10 @@ public class HomeService : IHomeService
                  (x, cmj) =>
                  {
                      var totalSpent = groupedJournals
-                         .Where(d => d.AccountNumber.StartsWith(x.ba.Account.Number))
+                         .Where(d => d.AccountNumber.StartsWith(x.ba.AccountNumber))
                          .Sum(d => d.Total);
 
-                     // Outside budget already included in other expenses, so we don't count it in over budget
-                     if (IsAccountNumberInAccountSet(x.ba.Account.Number) && x.ba.TypeId != BudgetAccountTypes.OutSideBudget)
+                     if (IsAccountNumberInAccountSet(x.ba.AccountNumber))
                         overBudget += Math.Max(0, totalSpent - x.ba.Budget);
 
                      return new BudgetAccountDTO
@@ -146,37 +152,28 @@ public class HomeService : IHomeService
 
 
         // Exclude account in budget progress
-        var excludedAccountsNumbers = !settings.NotBudgetCostCenter.HasValue
-            ? budgetAccounts.Where(a => a.TypeId != BudgetAccountTypes.OutSideBudget && IsAccountNumberInAccountSet(a.Account.Number)).Select(x => x.Account.Number)
+        var excludedAccountsNumbers = !settings.OutsideBudgetCostCenter.HasValue
+            ? budgetAccounts.Where(a => IsAccountNumberInAccountSet(a.AccountNumber)).Select(x => x.AccountNumber)
             : [];
 
         var otherExpenses = currentMonthJournals
          .Where(x =>
-             IsAccountNumberInAccountSet(x.Account.Number)
+             IsAccountNumberInAccountSet(x.AccountNumber)
              && (
-                  settings.NotBudgetCostCenter.HasValue
-                     ? x.CostCenters.Any(cc => cc.CostCenterId == settings.NotBudgetCostCenter)
-                     : !excludedAccountsNumbers.Any(a => x.Account.Number.StartsWith(a))
+                  settings.OutsideBudgetCostCenter.HasValue
+                     ? x.CostCentersIds.Any(cc => cc == settings.OutsideBudgetCostCenter)
+                     : !excludedAccountsNumbers.Any(a => x.AccountNumber.StartsWith(a))
                 )
          )
          .Sum(x => x.Debit - x.Credit);
 
         otherExpenses += (dashboard.ApplyOverBudgetToFunds ? overBudget : 0);
 
-        var otherExpensesBudgetTargets = budgetProgress
-             .Where(d => d.Type == BudgetAccountTypes.OutSideBudget)
-             .Sum(d => d.Budget);
-
-        var otherExpneseTargets = dashboard.OtherExpensesTarget + dashboard.AddOnExpensesTarget + otherExpensesBudgetTargets;
-
         // other expenses Budget already Calc
+        var otherExpneseTargets = dashboard.OtherExpensesTarget + dashboard.AddOnExpensesTarget;
         var availableFunds = otherExpneseTargets - otherExpenses;
 
-        // out side budget is not included in the total remains, because it is already included in available funds, and we don't want to double count it.
-        var totalRemains = budgetProgress
-                .Where(d => d.Spent < d.Budget && d.Type != BudgetAccountTypes.OutSideBudget)
-                .Sum(d => d.Budget - d.Spent);
-
+        var totalRemains = budgetProgress.Where(d => d.Spent < d.Budget).Sum(d => d.Budget - d.Spent);
 
         // Saving Target is calculated separately, its budget is the Total Revenue
         BudgetAccountDTO? currentCash = null;
@@ -184,16 +181,14 @@ public class HomeService : IHomeService
 
         if (dashboard.SavingTargetAccount != null)
         {
-            var savingNumber = dashboard.SavingTargetAccount.Number;
-
             var savingTargetSpent = groupedJournals
-                .Where(d => d.AccountNumber.StartsWith(savingNumber))
+                .Where(d => d.AccountNumber.StartsWith(dashboard.SavingTargetAccount.AccountNumber))
                 .Sum(d => d.Total);
 
             currentCash = new BudgetAccountDTO
             {
-                AccountId = dashboard.SavingTargetAccount.Id,
-                DisplayName = string.IsNullOrWhiteSpace(dashboard.SavingTargetDisplayName) ? dashboard.SavingTargetAccount.Name : dashboard.SavingTargetDisplayName,
+                AccountId = dashboard.SavingTargetAccount.AccountId,
+                DisplayName = dashboard.SavingTargetAccount.DisplayName ?? string.Empty,
                 Budget = dashboard.TotalRevenue,
                 Spent = savingTargetSpent,
                 Percentage = dashboard.TotalRevenue != 0 ? Math.Round((savingTargetSpent / dashboard.TotalRevenue) * 100) : 0,
@@ -202,18 +197,15 @@ public class HomeService : IHomeService
             var today = current.Date;
 
             // Current period start; falls back to the last Thursday when no period is marked as current.
-            var currentPeriodStart = (await unitOfWork.Periods
-                    .SelectAll(p => p.IsCurrent, p => (DateTime?)p.From))
-                    .FirstOrDefault();
-
+            var currentPeriodStart = await unitOfWork.Periods.SelectFirstOrDefault(p => p.IsCurrent, p => (DateTime?)p.From);
+                    
             var periodStart = currentPeriodStart?.Date ?? today.AddDays(-(((int)today.DayOfWeek - (int)DayOfWeek.Thursday + 7) % 7));
             var last3DaysStart = today.AddDays(-2);
             var rangeStart = periodStart < last3DaysStart ? periodStart : last3DaysStart;
-         
-            var recentDetails = (await unitOfWork.JournalDetail
-                .GetAll(j => j.Journal.CreatedAt >= rangeStart && j.Account.Number.StartsWith(savingNumber), "Journal", "Account"))
-                .Select(j => new { Date = j.Journal.CreatedAt.Date, Amount = j.Debit - j.Credit })
-                .ToList();
+
+            var recentDetails = await unitOfWork.JournalDetail
+                .SelectAll(j => j.Journal.CreatedAt >= rangeStart && j.Account.Number.StartsWith(dashboard.SavingTargetAccount.AccountNumber),
+                           j => new { Date = j.Journal.CreatedAt.Date, Amount = j.Debit - j.Credit }); 
 
             decimal SumFrom(DateTime from) => recentDetails.Where(d => d.Date >= from).Sum(d => d.Amount);
 
@@ -235,9 +227,9 @@ public class HomeService : IHomeService
             AvailibeFunds = new HomeBudgetDto.AvailibeFundsDto {
                 OverBudget = overBudget,
                 OtherExpenses = otherExpenses,
-                NetAvailableFunds = availableFunds - otherExpensesBudgetTargets,
+                NetAvailableFunds = availableFunds,
                 TotalAvailableFunds = availableFunds,
-                NetOtherExpensesTarget = otherExpneseTargets - otherExpensesBudgetTargets,
+                NetOtherExpensesTarget = otherExpneseTargets,
                 TotalOtherExpensesTarget = otherExpneseTargets,
             }
         };
@@ -322,13 +314,22 @@ public class HomeService : IHomeService
 
         return (expenses, revenues, months);
     }
-    private async Task<AccountBalanceDTO> GetDashboardAccountBalance(Account account)
+    private async Task<AccountBalanceDTO> GetDashboardAccountBalance(HomeDashboaredAccountDto? account)
     {
+        if (account == null || string.IsNullOrWhiteSpace(account.Number) || string.IsNullOrWhiteSpace(account.Name))
+        {
+            return new AccountBalanceDTO
+            {
+                AccountName = "No Account",
+                Balance = 0.ToString("C")
+            };
+        }
+
         await using var scope = _scope.CreateAsyncScope();
 
         var accountService = scope.ServiceProvider.GetRequiredService<IAccountService>();
 
-        var balance = await accountService.GetBalance(account.Id);
+        var balance = await accountService.GetBalanceByNumber(account.Number);
 
         return new AccountBalanceDTO
         {

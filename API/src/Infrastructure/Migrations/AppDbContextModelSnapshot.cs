@@ -145,16 +145,16 @@ namespace API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Account1")
+                    b.Property<int?>("Account1")
                         .HasColumnType("int");
 
-                    b.Property<int>("Account2")
+                    b.Property<int?>("Account2")
                         .HasColumnType("int");
 
-                    b.Property<int>("Account3")
+                    b.Property<int?>("Account3")
                         .HasColumnType("int");
 
-                    b.Property<int>("Account4")
+                    b.Property<int?>("Account4")
                         .HasColumnType("int");
 
                     b.Property<decimal>("AddOnExpensesTarget")
@@ -182,6 +182,14 @@ namespace API.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Account1");
+
+                    b.HasIndex("Account2");
+
+                    b.HasIndex("Account3");
+
+                    b.HasIndex("Account4");
 
                     b.HasIndex("SavingTargetAccountId");
 
@@ -504,6 +512,9 @@ namespace API.Migrations
                     b.Property<int>("MaxAccountLevel")
                         .HasColumnType("int");
 
+                    b.Property<int?>("MonthPlanCostCenter")
+                        .HasColumnType("int");
+
                     b.Property<int?>("NotBudgetCostCenter")
                         .HasColumnType("int");
 
@@ -511,6 +522,34 @@ namespace API.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssetsAccount");
+
+                    b.HasIndex("BanksAccount");
+
+                    b.HasIndex("CurrentAssetsAccount");
+
+                    b.HasIndex("CurrentCashAccount");
+
+                    b.HasIndex("DefaultCreditAccount");
+
+                    b.HasIndex("DefaultDebitAccount");
+
+                    b.HasIndex("DrawersAccount");
+
+                    b.HasIndex("ExpensesAccount");
+
+                    b.HasIndex("FixedAssetsAccount");
+
+                    b.HasIndex("InvestmentAccount");
+
+                    b.HasIndex("LiabilitiesAccount");
+
+                    b.HasIndex("MonthPlanCostCenter");
+
+                    b.HasIndex("NotBudgetCostCenter");
+
+                    b.HasIndex("RevenueAccount");
 
                     b.ToTable("Settings");
                 });
@@ -558,9 +597,33 @@ namespace API.Migrations
 
             modelBuilder.Entity("Domain.Entities.DashboardSettings", b =>
                 {
+                    b.HasOne("Domain.Entities.Account", "Account1Navigation")
+                        .WithMany()
+                        .HasForeignKey("Account1");
+
+                    b.HasOne("Domain.Entities.Account", "Account2Navigation")
+                        .WithMany()
+                        .HasForeignKey("Account2");
+
+                    b.HasOne("Domain.Entities.Account", "Account3Navigation")
+                        .WithMany()
+                        .HasForeignKey("Account3");
+
+                    b.HasOne("Domain.Entities.Account", "Account4Navigation")
+                        .WithMany()
+                        .HasForeignKey("Account4");
+
                     b.HasOne("Domain.Entities.Account", "SavingTargetAccount")
                         .WithMany()
                         .HasForeignKey("SavingTargetAccountId");
+
+                    b.Navigation("Account1Navigation");
+
+                    b.Navigation("Account2Navigation");
+
+                    b.Navigation("Account3Navigation");
+
+                    b.Navigation("Account4Navigation");
 
                     b.Navigation("SavingTargetAccount");
                 });
@@ -642,6 +705,93 @@ namespace API.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Settings", b =>
+                {
+                    b.HasOne("Domain.Entities.Account", "AssetsAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("AssetsAccount");
+
+                    b.HasOne("Domain.Entities.Account", "BanksAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("BanksAccount");
+
+                    b.HasOne("Domain.Entities.Account", "CurrentAssetsAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("CurrentAssetsAccount");
+
+                    b.HasOne("Domain.Entities.Account", "CurrentCashAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("CurrentCashAccount");
+
+                    b.HasOne("Domain.Entities.Account", "DefaultCreditAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("DefaultCreditAccount");
+
+                    b.HasOne("Domain.Entities.Account", "DefaultDebitAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("DefaultDebitAccount");
+
+                    b.HasOne("Domain.Entities.Account", "DrawersAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("DrawersAccount");
+
+                    b.HasOne("Domain.Entities.Account", "ExpensesAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("ExpensesAccount");
+
+                    b.HasOne("Domain.Entities.Account", "FixedAssetsAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("FixedAssetsAccount");
+
+                    b.HasOne("Domain.Entities.Account", "InvestmentAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("InvestmentAccount");
+
+                    b.HasOne("Domain.Entities.Account", "LiabilitiesAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("LiabilitiesAccount");
+
+                    b.HasOne("Domain.Entities.CostCenter", "MonthPlanCostCenterNavigation")
+                        .WithMany()
+                        .HasForeignKey("MonthPlanCostCenter");
+
+                    b.HasOne("Domain.Entities.CostCenter", "NotBudgetCostCenterNavigation")
+                        .WithMany()
+                        .HasForeignKey("NotBudgetCostCenter");
+
+                    b.HasOne("Domain.Entities.Account", "RevenueAccountNavigation")
+                        .WithMany()
+                        .HasForeignKey("RevenueAccount");
+
+                    b.Navigation("AssetsAccountNavigation");
+
+                    b.Navigation("BanksAccountNavigation");
+
+                    b.Navigation("CurrentAssetsAccountNavigation");
+
+                    b.Navigation("CurrentCashAccountNavigation");
+
+                    b.Navigation("DefaultCreditAccountNavigation");
+
+                    b.Navigation("DefaultDebitAccountNavigation");
+
+                    b.Navigation("DrawersAccountNavigation");
+
+                    b.Navigation("ExpensesAccountNavigation");
+
+                    b.Navigation("FixedAssetsAccountNavigation");
+
+                    b.Navigation("InvestmentAccountNavigation");
+
+                    b.Navigation("LiabilitiesAccountNavigation");
+
+                    b.Navigation("MonthPlanCostCenterNavigation");
+
+                    b.Navigation("NotBudgetCostCenterNavigation");
+
+                    b.Navigation("RevenueAccountNavigation");
                 });
 
             modelBuilder.Entity("Domain.Entities.CostCenter", b =>

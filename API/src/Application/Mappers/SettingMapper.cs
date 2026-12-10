@@ -33,7 +33,8 @@ namespace Application.Mappers
                 LevelFourDigits = setting.LevelFourDigits,
                 LevelFiveDigits = setting.LevelFiveDigits,
                 MaxAccountLevel = setting.MaxAccountLevel,
-                NotBudgetCostCenter = setting.NotBudgetCostCenter
+                NotBudgetCostCenter = setting.NotBudgetCostCenter,
+                MonthPlanCostCenter = setting.MonthPlanCostCenter
             };
         }
 
@@ -64,6 +65,7 @@ namespace Application.Mappers
                 LevelTwoDigits = settingDTO.LevelTwoDigits,
                 LevelThreeDigits = settingDTO.LevelThreeDigits,
                 NotBudgetCostCenter = settingDTO.NotBudgetCostCenter,
+                MonthPlanCostCenter = settingDTO.MonthPlanCostCenter,
                 LevelFourDigits = settingDTO.LevelFourDigits,
                 LevelFiveDigits = settingDTO.LevelFiveDigits,
                 MaxAccountLevel = settingDTO.MaxAccountLevel

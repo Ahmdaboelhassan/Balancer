@@ -204,6 +204,14 @@ public class AccountService : IAccountService
 
         return balance;
     }
+    public async Task<decimal> GetBalanceByNumber(string accountNumber)
+    {
+        if (string.IsNullOrEmpty(accountNumber)) return 0;
+
+        var balance = await _uow.JournalDetail.Sum(d => d.Account.Number.StartsWith(accountNumber), d => d.Debit - d.Credit);
+
+        return balance;
+    }
 
     public async Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, int? costCenterId, bool? openingBalance)
     {

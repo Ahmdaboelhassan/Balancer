@@ -13,10 +13,10 @@ namespace Application.Mappers
             return new DashboardSettingsDTO
             {
                 Id = dashboardSettings.Id,
-                Account1 = dashboardSettings.Account1,
-                Account2 = dashboardSettings.Account2,
-                Account3 = dashboardSettings.Account3,
-                Account4 = dashboardSettings.Account4,
+                Account1 = dashboardSettings.Account1.GetValueOrDefault(),
+                Account2 = dashboardSettings.Account2.GetValueOrDefault(),
+                Account3 = dashboardSettings.Account3.GetValueOrDefault(),
+                Account4 = dashboardSettings.Account4.GetValueOrDefault(),
                 OtherExpensesTarget = dashboardSettings.OtherExpensesTarget,
                 AddOnExpensesTarget = dashboardSettings.AddOnExpensesTarget,
                 TotalRevenue = dashboardSettings.TotalRevenue,

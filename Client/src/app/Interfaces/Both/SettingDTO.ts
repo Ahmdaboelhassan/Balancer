@@ -20,5 +20,6 @@ export interface SettingDTO {
   levelFourDigits: number;
   levelFiveDigits: number;
   notBudgetCostCenter: number;
+  monthPlanCostCenter: number;
   maxAccountLevel: number;
 }

@@ -61,6 +61,7 @@ namespace Application.Services
             existingSettings.LevelFiveDigits = settings.LevelFiveDigits;
             existingSettings.MaxAccountLevel = settings.MaxAccountLevel;
             existingSettings.NotBudgetCostCenter = settings.NotBudgetCostCenter;
+            existingSettings.MonthPlanCostCenter = settings.MonthPlanCostCenter;
             
             _unitOfWork.Settings.Update(existingSettings);
             await _unitOfWork.SaveChangesAync();

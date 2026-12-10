@@ -12,6 +12,7 @@ namespace Domain.DTO.Both
         public int? DefaultPeriodDays { get; set; } = 7;
         public decimal DefaultDayRate { get; set; }
         public int? NotBudgetCostCenter { get; set; }
+        public int? MonthPlanCostCenter { get; set; }
 
         [Required]
         public int? ExpensesAccount { get; set; }
