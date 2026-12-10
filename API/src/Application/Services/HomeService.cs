@@ -33,7 +33,7 @@ public class HomeService : IHomeService
             Account2 = d.Account2Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account2Navigation.Number, Name = d.Account2Navigation.Name } : null,
             Account3 = d.Account3Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account3Navigation.Number, Name = d.Account3Navigation.Name } : null,
             Account4 = d.Account4Navigation != null ? new HomeDashboaredAccountDto { Number = d.Account4Navigation.Number, Name = d.Account4Navigation.Name } : null,
-            SavingTargetAccount = d.SavingTargetAccount != null ? new HomeDashboaredSavingTargetAccountDto { AccountId = d.SavingTargetAccount.Id, AccountNumber = d.SavingTargetAccount.Number, AccountName = d.SavingTargetAccount.Name } : null,
+            SavingTargetAccount = d.SavingTargetAccount != null ? new HomeDashboaredSavingTargetAccountDto { AccountId = d.SavingTargetAccount.Id, AccountNumber = d.SavingTargetAccount.Number, AccountName = d.SavingTargetAccount.Name, DisplayName = d.SavingTargetDisplayName } : null,
             ApplyOverBudgetToFunds = d.ApplyOverBudgetToFunds,
             AddOnExpensesTarget = d.AddOnExpensesTarget,
             OtherExpensesTarget = d.OtherExpensesTarget,
@@ -188,7 +188,7 @@ public class HomeService : IHomeService
             currentCash = new BudgetAccountDTO
             {
                 AccountId = dashboard.SavingTargetAccount.AccountId,
-                DisplayName = dashboard.SavingTargetAccount.DisplayName ?? string.Empty,
+                DisplayName = dashboard.SavingTargetAccount.DisplayName ?? dashboard.SavingTargetAccount.AccountName,
                 Budget = dashboard.TotalRevenue,
                 Spent = savingTargetSpent,
                 Percentage = dashboard.TotalRevenue != 0 ? Math.Round((savingTargetSpent / dashboard.TotalRevenue) * 100) : 0,
