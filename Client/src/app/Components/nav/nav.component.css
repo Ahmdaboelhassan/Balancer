@@ -14,3 +14,15 @@ mat-panel-title {
 .route-active {
   @apply text-slate-950;
 }
+
+/* When the nav toggle is hidden (desktop, nav shown) the create journal button takes its place and only shows on hover */
+@media (min-width: 1024px) {
+  #navToggleButton.lg\:hidden ~ #createJournalFab {
+    bottom: 1rem;
+    opacity: 0;
+  }
+
+  #navToggleButton.lg\:hidden ~ #createJournalFab:hover {
+    opacity: 1;
+  }
+}

@@ -391,7 +391,17 @@
 
 <span
   #toggleButton
+  id="navToggleButton"
   (click)="toggleNavBar()"
   class="p-4 bg-slate-800/85 hover:bg-slate-800 text-white rounded-lg fixed inline-block bottom-4 right-2 z-30 lg:hidden transition-all cursor-pointer"
   ><i class="fa-solid fa-bars fa-xl"></i
 ></span>
+
+<!-- Quick create journal button: sits above the nav toggle, or in its place when the toggle is hidden -->
+<a
+  id="createJournalFab"
+  routerLink="/Journal/Create"
+  title="Create Journal"
+  class="print:hidden p-4 bg-slate-800/85 hover:bg-slate-800 text-white rounded-lg fixed inline-block bottom-20 right-2 z-30 transition-all cursor-pointer"
+  ><i class="fa-solid fa-circle-plus fa-xl"></i
+></a>
