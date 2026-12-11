@@ -56,6 +56,7 @@ export class AccountstatementDetialsComponent implements OnInit {
     // costCenter can be repeated in the url to filter with many cost centers
     const costCenters = this.route.snapshot.queryParamMap.getAll('costCenter').filter((c) => c);
     const openingbalance = params['openingBalance'] === 'true';
+    const matchAll = params['matchAll'] === 'true';
 
     if (!account && costCenters.length === 0) {
       this.toestr.error('Please Select Account Or Cost Center');
@@ -64,14 +65,14 @@ export class AccountstatementDetialsComponent implements OnInit {
 
     if (account) {
       this.reportService
-        .GetAccountStatemnt(this.from, this.to, account, costCenters, openingbalance)
+        .GetAccountStatemnt(this.from, this.to, account, costCenters, matchAll, openingbalance)
         .subscribe({
           next: (accountStatement) =>
             (this.accountStatement = accountStatement),
         });
     } else {
       this.reportService
-        .GetCostCenterStatemnt(this.from, this.to, costCenters, openingbalance)
+        .GetCostCenterStatemnt(this.from, this.to, costCenters, matchAll, openingbalance)
         .subscribe({
           next: (accountStatement) =>
             (this.accountStatement = accountStatement),

@@ -23,6 +23,7 @@ export class AccountService {
     to,
     costCenters: (number | string)[] = [],
     openingBalance: boolean | null = null,
+    matchAllCostCenters: boolean | null = null,
   ): Observable<AccountsBalance> {
     return this.http.post<AccountsBalance>(this.url + '/GetBalanceBasedOnType', {
       id: Number(accountId),
@@ -30,6 +31,7 @@ export class AccountService {
       to,
       costCenters: (costCenters ?? []).map(Number),
       openingBalance,
+      matchAllCostCenters,
     });
   }
   GetPrimaryAccounts() {

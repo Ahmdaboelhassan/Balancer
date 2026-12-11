@@ -1,4 +1,5 @@
-﻿using Domain.DTO.Response;
+using Domain.DTO.Request;
+using Domain.DTO.Response;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.IRepository;
@@ -13,8 +14,10 @@ public class ReportService : IReportService
     private readonly IUnitOfWork _uow;
     public ReportService(IUnitOfWork uow) => _uow = uow;
 
-    public async Task<AccountStatement> GetAccountStatement(DateTime? from, DateTime? to, int accountId, IReadOnlyCollection<int>? costCenterIds, bool openingBalance)
+    public async Task<AccountStatement> GetAccountStatement(AccountStatementRequest request)
     {
+        var (from, to, accountId, costCenterIds, matchAllCostCenters, openingBalance) = (request.From, request.To, request.Account, request.CostCenters, request.MatchAllCostCenters, request.OpeningBalance);
+
         var account = await _uow.Accounts.Get(accountId);
         if (account == null)
             return GetEmptyAccountStatement();
@@ -27,7 +30,7 @@ public class ReportService : IReportService
                         d.Account.Number.StartsWith(account.Number)
                      && (!from.HasValue || d.Journal.CreatedAt.Date >= from.Value.Date)
                      && (!to.HasValue || d.Journal.CreatedAt.Date <= to.Value.Date)
-                     && (!filterByCostCenters || d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId))),
+                     && (!filterByCostCenters || (matchAllCostCenters ? costCenterIdsList.All(id => d.CostCenters.Any(cc => cc.CostCenterId == id)) : d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId)))),
                      j => new
                      {
                          Journal = j.Journal,
@@ -50,7 +53,7 @@ public class ReportService : IReportService
                     d.Account.Number.StartsWith(account.Number)
                     && d.Journal.CreatedAt < from.Value.Date
                     && (!filterByCostCenters ||
-                        d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId))))
+                        (matchAllCostCenters ? costCenterIdsList.All(id => d.CostCenters.Any(cc => cc.CostCenterId == id)) : d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId)))))
                 .GroupBy(_ => 1)
                 .Select(g => new
                 {
@@ -123,10 +126,12 @@ public class ReportService : IReportService
         };
     }
 
-    public async Task<AccountStatement> GetCostCenterStatement(DateTime? from, DateTime? to, IReadOnlyCollection<int>? costCenterIds, bool openingBalance)
+    public async Task<AccountStatement> GetCostCenterStatement(CostCenterStatementRequest request)
     {
+        var (from, to, costCenterIds, matchAllCostCenters, openingBalance) = (request.From, request.To, request.CostCenters, request.MatchAllCostCenters, request.OpeningBalance);
+
         var settings = await _uow.Settings.GetFirst();
-        var costCenterIdsList = (costCenterIds ?? Array.Empty<int>()).Distinct().ToList();
+        var costCenterIdsList = (costCenterIds ?? new List<int>()).Distinct().ToList();
         var selectedCostCenters = costCenterIdsList.Count == 0
             ? new List<CostCenter>()
             : await _uow.CostCenter.GetAll(c => costCenterIdsList.Contains(c.Id));
@@ -141,7 +146,7 @@ public class ReportService : IReportService
 
         var journals = await _uow.JournalDetail
                    .SelectAllOrderBy(d =>
-                     (d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId)) && !d.Account.Number.StartsWith(currentCashAccount.Number))
+                     ((matchAllCostCenters ? costCenterIdsList.All(id => d.CostCenters.Any(cc => cc.CostCenterId == id)) : d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId))) && !d.Account.Number.StartsWith(currentCashAccount.Number))
                      && (!from.HasValue || d.Journal.CreatedAt.Date >= from.Value.Date)
                      && (!to.HasValue || d.Journal.CreatedAt.Date <= to.Value.Date),
                         j => new
@@ -161,7 +166,7 @@ public class ReportService : IReportService
         if (openingBalance && from.HasValue)
         {
             var openingJournals = await _uow.JournalDetail.AsQueryable()
-                .Where(d => d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId))
+                .Where(d => (matchAllCostCenters ? costCenterIdsList.All(id => d.CostCenters.Any(cc => cc.CostCenterId == id)) : d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId)))
                     && !d.Account.Number.StartsWith(currentCashAccount.Number)
                     && d.Journal.CreatedAt < from.Value.Date)
                 .GroupBy(_ => 1)

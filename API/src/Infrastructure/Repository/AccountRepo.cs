@@ -10,13 +10,13 @@ public class AccountRepo : Repository<Account>, IAccountRepo
     private readonly AppDbContext _context;
     public AccountRepo(AppDbContext context) : base(context) => _context = context;
   
-    public Task<LastAccountJournal?> GetLastAccountJournal(int accountId, IReadOnlyCollection<int>? costCenterIds)
+    public Task<LastAccountJournal?> GetLastAccountJournal(int accountId, IReadOnlyCollection<int>? costCenterIds, bool matchAllCostCenters = false)
     {
        var filterByCostCenters = costCenterIds is { Count: > 0 };
        var ids = filterByCostCenters ? costCenterIds!.ToList() : new List<int>();
 
        return _context.JournalDetails
-            .Where(d => d.AccountId == accountId && (!filterByCostCenters || d.CostCenters.Any(cc => ids.Contains(cc.CostCenterId))))
+            .Where(d => d.AccountId == accountId && (!filterByCostCenters || (matchAllCostCenters ? ids.All(id => d.CostCenters.Any(cc => cc.CostCenterId == id)) : d.CostCenters.Any(cc => ids.Contains(cc.CostCenterId)))))
             .OrderByDescending(d => d.Journal.Id)
             .Select(d => new LastAccountJournal
             {

@@ -20,13 +20,13 @@ public class ReportController : ControllerBase
     [HttpPost("AccountStatement")]
     public async Task<IActionResult> AccountStatement(AccountStatementRequest request)
     {
-        return Ok(await _serviceContext.ReportService.GetAccountStatement(request.From, request.To, request.Account, request.CostCenters, request.OpeningBalance));
+        return Ok(await _serviceContext.ReportService.GetAccountStatement(request));
     }
     
     [HttpPost("CostCenterStatement")]
     public async Task<IActionResult> CostCenterStatement(CostCenterStatementRequest request)
     {
-        return Ok(await _serviceContext.ReportService.GetCostCenterStatement(request.From, request.To, request.CostCenters, request.OpeningBalance));
+        return Ok(await _serviceContext.ReportService.GetCostCenterStatement(request));
     }
 
     [HttpGet("IncomeStatement")]

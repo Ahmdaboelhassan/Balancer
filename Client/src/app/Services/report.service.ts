@@ -23,6 +23,7 @@ export class ReportService {
     to: string,
     account: number | string,
     costCenters: (number | string)[],
+    matchAllCostCenters: boolean,
     openingBalance: boolean,
   ) {
     return this.http.post<AccountStatement>(this.url + '/AccountStatement', {
@@ -30,6 +31,7 @@ export class ReportService {
       to: to || null,
       account: Number(account),
       costCenters: (costCenters ?? []).map(Number),
+      matchAllCostCenters,
       openingBalance: openingBalance,
     });
   }
@@ -38,12 +40,14 @@ export class ReportService {
     from: string,
     to: string,
     costCenters: (number | string)[],
+    matchAllCostCenters: boolean,
     openingBalance: boolean,
   ) {
     return this.http.post<AccountStatement>(this.url + '/CostCenterStatement', {
       from: from || null,
       to: to || null,
       costCenters: (costCenters ?? []).map(Number),
+      matchAllCostCenters,
       openingBalance: openingBalance,
     });
   }

@@ -213,9 +213,12 @@ public class AccountService : IAccountService
         return balance;
     }
 
-    public async Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, IReadOnlyCollection<int>? costCenterIds, bool? openingBalance)
+    public async Task<AccountBalanceDTO> GetBalanceBasedOnType(AccountBalanceRequest request)
     {
+        var (accId, from, to, costCenterIds, matchAllCostCenters, openingBalance) = (request.Id, request.From, request.To, request.CostCenters, request.MatchAllCostCenters, request.OpeningBalance);
+
         var filterByCostCenters = costCenterIds is { Count: > 0 };
+        var matchAll = matchAllCostCenters ?? false;
         var costCenterIdsList = filterByCostCenters ? costCenterIds!.Distinct().ToList() : new List<int>();
 
         var account = (await _uow.Accounts.SelectAllOrderByDesc(x => x.Id ==accId,  x => new { x.Number, x.Description, x.Name }, x => x.Id)).FirstOrDefault();
@@ -232,7 +235,7 @@ public class AccountService : IAccountService
         var amount = await _uow.JournalDetail
                    .Sum(d => d.Account.Number.StartsWith(account.Number)
                     && (!isLimtedToMonth ||  (d.Journal.CreatedAt.Date >= from && d.Journal.CreatedAt.Date <= to))
-                    && (!filterByCostCenters || d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId))),
+                    && (!filterByCostCenters || (matchAll ? costCenterIdsList.All(id => d.CostCenters.Any(cc => cc.CostCenterId == id)) : d.CostCenters.Any(cc => costCenterIdsList.Contains(cc.CostCenterId)))),
                     d => d.Debit - d.Credit);
 
         return new AccountBalanceDTO
@@ -243,7 +246,7 @@ public class AccountService : IAccountService
             IsRevExp = isLimtedToMonth,
             IsCredit = amount < 0,
             AccountDescreption = string.Join(" - ", new[] { account.Description, accountBudgetNotes }.Where(d => !string.IsNullOrEmpty(d))),
-            LastJournal = await _uow.Accounts.GetLastAccountJournal(accId, costCenterIdsList),
+            LastJournal = await _uow.Accounts.GetLastAccountJournal(accId, costCenterIdsList, matchAll),
         };
     }
 

@@ -72,6 +72,7 @@ export class AccountstatementComponent {
       }
 
       costCenters.forEach((id) => params.append('costCenter', String(id)));
+      params.append('matchAll', String(!!formValue.matchAllCostCenters));
 
       if (formValue.from && !formValue.ignoreFrom) {
         params.append('from', formValue.from);
@@ -194,6 +195,7 @@ export class AccountstatementComponent {
         formValue.to,
         formValue.costCenter ?? [],
         formValue.openingBalance,
+        formValue.matchAllCostCenters ?? null,
       )
       .subscribe({
         next: (result) => {
