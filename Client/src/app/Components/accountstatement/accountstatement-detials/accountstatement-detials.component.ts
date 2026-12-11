@@ -53,24 +53,25 @@ export class AccountstatementDetialsComponent implements OnInit {
   private loadStatement() {
     const params = this.route.snapshot.queryParams;
     const account = params['account'];
-    const costcenter = params['costCenter'] || '';
-    const openingbalance = params['openingBalance'];
+    // costCenter can be repeated in the url to filter with many cost centers
+    const costCenters = this.route.snapshot.queryParamMap.getAll('costCenter').filter((c) => c);
+    const openingbalance = params['openingBalance'] === 'true';
 
-    if (!account && !costcenter) {
+    if (!account && costCenters.length === 0) {
       this.toestr.error('Please Select Account Or Cost Center');
       return;
     }
 
     if (account) {
       this.reportService
-        .GetAccountStatemnt(this.from, this.to, account, costcenter, openingbalance)
+        .GetAccountStatemnt(this.from, this.to, account, costCenters, openingbalance)
         .subscribe({
           next: (accountStatement) =>
             (this.accountStatement = accountStatement),
         });
     } else {
       this.reportService
-        .GetCostCenterStatemnt(this.from, this.to, costcenter, openingbalance)
+        .GetCostCenterStatemnt(this.from, this.to, costCenters, openingbalance)
         .subscribe({
           next: (accountStatement) =>
             (this.accountStatement = accountStatement),

@@ -21,20 +21,16 @@ export class AccountService {
     accountId,
     from,
     to,
-    costCenterId,
-    openingBalance = '',
+    costCenters: (number | string)[] = [],
+    openingBalance: boolean | null = null,
   ): Observable<AccountsBalance> {
-    const params = new URLSearchParams({
-      id: accountId,
+    return this.http.post<AccountsBalance>(this.url + '/GetBalanceBasedOnType', {
+      id: Number(accountId),
       from,
       to,
-      costCenterId: costCenterId ?? '',
-      openingBalance: openingBalance,
+      costCenters: (costCenters ?? []).map(Number),
+      openingBalance,
     });
-
-    const url = this.url + `/GetBalanceBasedOnType?` + params.toString();
-
-    return this.http.get<AccountsBalance>(url);
   }
   GetPrimaryAccounts() {
     const url = this.url + `/GetPrimaryAccounts`;

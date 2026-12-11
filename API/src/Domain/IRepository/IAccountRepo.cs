@@ -5,5 +5,5 @@ namespace Domain.IRepository;
 
 public interface IAccountRepo : IRepository<Account>
 {
-    Task<LastAccountJournal?> GetLastAccountJournal(int accountId, int? costcenterId);
+    Task<LastAccountJournal?> GetLastAccountJournal(int accountId, IReadOnlyCollection<int>? costCenterIds);
 }

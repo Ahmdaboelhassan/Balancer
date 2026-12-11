@@ -16,7 +16,7 @@ public interface IAccountService
     Task<decimal> GetBalance(int id);
     Task<decimal> GetBalance(Account account);
     Task<decimal> GetBalanceByNumber(string accountNumber);
-    Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, int? costCenterId, bool? openingBalance);
+    Task<AccountBalanceDTO> GetBalanceBasedOnType(int accId, DateTime from, DateTime to, IReadOnlyCollection<int>? costCenterIds, bool? openingBalance);
     Task<ConfirmationResponse> Create(CreateAccountDTO DTO);
     Task<ConfirmationResponse> Edit(CreateAccountDTO DTO);
     Task<ConfirmationResponse> Delete(int id);

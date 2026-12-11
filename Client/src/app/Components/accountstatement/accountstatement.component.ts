@@ -60,28 +60,26 @@ export class AccountstatementComponent {
     if (!form) Swal.fire('', 'Invalid Form', 'info');
 
     const formValue = form.value;
-    if (!formValue.account && !formValue.costCenter) {
+    const costCenters: number[] = formValue.costCenter ?? [];
+    if (!formValue.account && costCenters.length === 0) {
       Swal.fire('', 'Please Select Account Or Cost Center', 'info');
     } else {
-      const params = {
-        openingBalance: formValue.openingBalance,
-      };
+      const params = new URLSearchParams();
+      params.append('openingBalance', String(!!formValue.openingBalance));
 
       if (formValue.account) {
-        params['account'] = formValue.account;
+        params.append('account', formValue.account);
       }
 
-      if (formValue.costCenter) {
-        params['costCenter'] = formValue.costCenter;
-      }
+      costCenters.forEach((id) => params.append('costCenter', String(id)));
 
       if (formValue.from && !formValue.ignoreFrom) {
-        params['from'] = formValue.from;
+        params.append('from', formValue.from);
       }
       if (formValue.to && !formValue.ignoreTo) {
-        params['to'] = formValue.to;
+        params.append('to', formValue.to);
       }
-      const queryParams = new URLSearchParams(params).toString();
+      const queryParams = params.toString();
       const hashRoute = `#/AccountStatement/Get?${queryParams}`;
 
       const fullUrl = `${baseUrl}/${hashRoute}`;
@@ -194,7 +192,7 @@ export class AccountstatementComponent {
         accountId,
         formValue.from,
         formValue.to,
-        formValue.costCenter,
+        formValue.costCenter ?? [],
         formValue.openingBalance,
       )
       .subscribe({

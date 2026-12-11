@@ -95,7 +95,8 @@
             [items]="costCenters"
             bindLabel="name"
             bindValue="id"
-            ngModel
+            [multiple]="true"
+            [ngModel]="[]"
             name="costCenter"
             placeholder="All Cost Centers"
           >

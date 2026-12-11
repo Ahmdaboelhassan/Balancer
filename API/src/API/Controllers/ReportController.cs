@@ -1,4 +1,5 @@
-﻿using Domain.Enums;
+﻿using Domain.DTO.Request;
+using Domain.Enums;
 using Domain.IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,16 +17,16 @@ public class ReportController : ControllerBase
         _serviceContext = serviceContext;
     }
 
-    [HttpGet("AccountStatement")]
-    public async Task<IActionResult> AccountStatement(DateTime? from , DateTime? to, int account , int? costCenter , bool openingBalance)
+    [HttpPost("AccountStatement")]
+    public async Task<IActionResult> AccountStatement(AccountStatementRequest request)
     {
-        return Ok(await _serviceContext.ReportService.GetAccountStatement(from , to , account , costCenter , openingBalance));
-    }   
+        return Ok(await _serviceContext.ReportService.GetAccountStatement(request.From, request.To, request.Account, request.CostCenters, request.OpeningBalance));
+    }
     
-    [HttpGet("CostCenterStatement")]
-    public async Task<IActionResult> CostCenterStatement(DateTime? from , DateTime? to, int? costCenter, bool openingBalance)
+    [HttpPost("CostCenterStatement")]
+    public async Task<IActionResult> CostCenterStatement(CostCenterStatementRequest request)
     {
-        return Ok(await _serviceContext.ReportService.GetCostCenterStatement(from , to, costCenter , openingBalance));
+        return Ok(await _serviceContext.ReportService.GetCostCenterStatement(request.From, request.To, request.CostCenters, request.OpeningBalance));
     }
 
     [HttpGet("IncomeStatement")]

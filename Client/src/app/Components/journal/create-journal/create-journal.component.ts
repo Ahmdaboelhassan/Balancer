@@ -339,7 +339,7 @@ export class CreateJournalComponent {
     const account = isDebit ? 'debit' : 'credit';
 
     const accountId = this.JournalForm.get(account)?.value;
-    const costCenterId = this.JournalForm.get('costCentersIds')?.value[0] || '';
+    const costCenterIds = this.JournalForm.get('costCentersIds')?.value ?? [];
 
     if (!accountId) {
       Swal.fire({
@@ -364,7 +364,7 @@ export class CreateJournalComponent {
       .split('T')[0];
 
     this.accountService
-      .GetBalanceBasedOnType(accountId, from, to, costCenterId)
+      .GetBalanceBasedOnType(accountId, from, to, costCenterIds)
       .subscribe({
         next: (result) => {
           const msgHtml = this.GetAccountBalanceHTMLTemplate(result, from, to);

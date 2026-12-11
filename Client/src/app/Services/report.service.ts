@@ -18,27 +18,34 @@ export class ReportService {
 
   constructor(private http: HttpClient) {}
 
-  GetAccountStatemnt(from, to, account, costcenter, openingbalance) {
-    let url =
-      this.url + `/AccountStatement?from=${from}&to=${to}&account=${account}`;
-    if (costcenter) {
-      url += `&costcenter=${costcenter}`;
-    }
-    if (openingbalance) {
-      url += `&openingbalance=${openingbalance}`;
-    }
-    return this.http.get<AccountStatement>(url);
+  GetAccountStatemnt(
+    from: string,
+    to: string,
+    account: number | string,
+    costCenters: (number | string)[],
+    openingBalance: boolean,
+  ) {
+    return this.http.post<AccountStatement>(this.url + '/AccountStatement', {
+      from: from || null,
+      to: to || null,
+      account: Number(account),
+      costCenters: (costCenters ?? []).map(Number),
+      openingBalance: openingBalance,
+    });
   }
 
-  GetCostCenterStatemnt(from, to, costcenter, openingbalance) {
-    let url =
-      this.url +
-      `/CostCenterStatement?from=${from}&to=${to}&costcenter=${costcenter}`;
-
-    if (openingbalance) {
-      url += `&openingbalance=${openingbalance}`;
-    }
-    return this.http.get<AccountStatement>(url);
+  GetCostCenterStatemnt(
+    from: string,
+    to: string,
+    costCenters: (number | string)[],
+    openingBalance: boolean,
+  ) {
+    return this.http.post<AccountStatement>(this.url + '/CostCenterStatement', {
+      from: from || null,
+      to: to || null,
+      costCenters: (costCenters ?? []).map(Number),
+      openingBalance: openingBalance,
+    });
   }
 
   GetAccountComparer(from, to, account, costcenter, groupType, openingBalance) {

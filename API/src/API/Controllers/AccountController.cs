@@ -35,10 +35,10 @@ public class AccountController : ControllerBase
         return Ok(new { balance =  await _accountService.GetBalance(id)});
     }
 
-    [HttpGet("GetBalanceBasedOnType")]
-    public async Task<IActionResult> GetBalanceBasedOnType(int id, DateTime from, DateTime to, int? costCenterId, bool? openingBalance)
+    [HttpPost("GetBalanceBasedOnType")]
+    public async Task<IActionResult> GetBalanceBasedOnType(AccountBalanceRequest request)
     {
-        return Ok(await _accountService.GetBalanceBasedOnType(id, from, to, costCenterId, openingBalance));
+        return Ok(await _accountService.GetBalanceBasedOnType(request.Id, request.From, request.To, request.CostCenters, request.OpeningBalance));
     }
 
     [HttpGet("GetAll")]
