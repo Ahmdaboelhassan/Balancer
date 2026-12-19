@@ -238,7 +238,7 @@ internal class PeriodService : IPeriodService
     }
     private async Task<int> GetPeriodNumber(DateTime FromDate , int Id)
     {
-        int periodsInSameMonth = await _uow.Periods.Count(p => p.From.Month == FromDate.Month && p.From.Year == FromDate.Year && p.Id != Id);
+        int periodsInSameMonth = await _uow.Periods.Count(p => p.From < FromDate && p.From.Month == FromDate.Month && p.From.Year == FromDate.Year && p.Id != Id);
         return periodsInSameMonth == 0 ? 1 : periodsInSameMonth + 1;
     }
 
