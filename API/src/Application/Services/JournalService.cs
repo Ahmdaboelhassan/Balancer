@@ -117,23 +117,31 @@ internal class JournalService : IJournalService
         if (DTO.filterByKey && string.IsNullOrWhiteSpace(DTO.key))
             return Enumerable.Empty<JournalListItemDTO>();
 
-        if (DTO.filterByKey)
-        {
-            if (DTO.key!.StartsWith("C:") || DTO.key.StartsWith("c:"))
-            {
-                var parsedKey = DTO.key.Substring(2, DTO.key.Length - 2).Trim();
-                query = query.Where(j => j.Code.ToString().Equals(parsedKey));
-            }
-            else if (DTO.key!.StartsWith("A:") || DTO.key.StartsWith("a:"))
-            {
-                var parsedKey = DTO.key.Substring(2, DTO.key.Length - 2).Trim();
-                query = query.Where(j => j.Amount.ToString().Equals(parsedKey));
-            }
-            else
-            {
-                query = query.Where(j => j.Detail.Contains(DTO.key) || j.Code.ToString().Contains(DTO.key) || (j.Description != null && j.Description.Contains(DTO.key)));
-            }
-        }
+        if (DTO.filterByKey && !string.IsNullOrWhiteSpace(DTO.key))
+{
+    var key = DTO.key.Trim();
+
+    if (key.StartsWith("C:", StringComparison.OrdinalIgnoreCase))
+    {
+        var parsedKey = key[2..].Trim();
+
+        if (int.TryParse(parsedKey, out var code))
+            query = query.Where(j => j.Code == code);
+    }
+    else if (key.StartsWith("A:", StringComparison.OrdinalIgnoreCase))
+    {
+        var parsedKey = key[2..].Trim();
+
+        if (decimal.TryParse(parsedKey, out var amount))
+            query = query.Where(j => j.Amount == amount);
+    }
+    else
+    {
+        query = query.Where(j =>
+            j.Detail.Contains(key) ||
+            (j.Description != null && j.Description.Contains(key)));
+    }
+}
 
         if (DTO.filterByDate && DTO.from.HasValue && DTO.to.HasValue)
             query = query.Where(j => j.CreatedAt.Date >= DTO.from.Value.Date && j.CreatedAt.Date <= DTO.to.Value.Date);
