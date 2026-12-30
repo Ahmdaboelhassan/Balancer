@@ -108,6 +108,7 @@
         </label>
         <app-date-buttons
           class="mb-2"
+          [showYear]="true"
           [from]="journalForm.get('from')?.value"
           [disabled]="!journalForm.get('filterByDate')?.value"
           (rangeChange)="journalForm.patchValue($event)"
@@ -184,14 +185,8 @@
         </div>
       </div>
 
-      <div
-        class="border-t border-gray-200 pt-3"
-      >
-        <button
-          type="button"
-          class="btn-primary w-full"
-          (click)="Search()"
-        >
+      <div class="border-t border-gray-200 pt-3">
+        <button type="button" class="btn-primary w-full" (click)="Search()">
           <div class="flex justify-between items-center">
             <span>Search</span>
             <i class="fa-solid fa-magnifying-glass"></i>
