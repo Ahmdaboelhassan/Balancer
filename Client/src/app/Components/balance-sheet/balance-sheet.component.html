@@ -3,7 +3,7 @@
   [showMaxLevelFilter]="true"
   [isYearRange]="true"
   [hideFromDate]="true"
-  [maxLevel]="9"
+  [maxLevel]="8"
 ></app-date-range>
 
 <div class="daterange-result bg-white mt-4 rounded-xl overflow-auto">
@@ -39,10 +39,16 @@
               </a>
             </th>
             <td class="px-8 py-4 font-bold">{{ account.accountNumber }}</td>
-            <td class="px-8 py-4 font-bold cursor-pointer hover:scale-105 transition-all duration-200" (click)="ShowRates(account.debit)">
+            <td
+              class="px-8 py-4 font-bold cursor-pointer hover:scale-105 transition-all duration-200"
+              (click)="ShowRates(account.debit)"
+            >
               {{ account.debit | currency }}
             </td>
-            <td class="px-8 py-4 font-bold cursor-pointer hover:scale-105 transition-all duration-200" (click)="ShowRates(account.credit)">
+            <td
+              class="px-8 py-4 font-bold cursor-pointer hover:scale-105 transition-all duration-200"
+              (click)="ShowRates(account.credit)"
+            >
               {{ account.credit | currency }}
             </td>
           </tr>

@@ -94,10 +94,13 @@ export class DateRangeComponent implements OnInit {
     let startYear = this.isYearRange
       ? currentDate.getFullYear() - 2
       : currentDate.getFullYear();
+    let endYear = this.isYearRange
+      ? currentDate.getFullYear() + 2
+      : currentDate.getFullYear();
 
     let firstDay = new Date(startYear, startMonth, 2);
 
-    let lastDay = new Date(currentDate.getFullYear(), endMonth, 1);
+    let lastDay = new Date(endYear, endMonth, 1);
 
     this.from = firstDay.toISOString().split('T')[0];
     this.to = lastDay.toISOString().split('T')[0];
