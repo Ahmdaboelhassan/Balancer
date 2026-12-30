@@ -70,6 +70,9 @@
     </div>
   </div>
   <div class="bg-white rounded-xl p-5 mt-4 min-h-[calc(100%-9rem)]">
-    <app-journal-list [journals]="model.journals"></app-journal-list>
+    <app-journal-list
+      page="periodJournals"
+      [journals]="model.journals"
+    ></app-journal-list>
   </div>
 }

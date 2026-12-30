@@ -1,48 +1,84 @@
-<a
-  [routerLink]="['/Journal', 'Edit', journal.id]"
-  class="p-5 bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100 block"
+<div
+  class="h-full bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100"
 >
-  <div class="flex justify-between items-center mb-3">
-    <h4 class="text-lg lg:text-2xl font-bold tracking-tight text-gray-900 me-3">
-      {{ journal.detail }}
-    </h4>
-    <div>
-      <div
-        class="amount flex items-center text-2xl lg:text-3xl overflow-hidden"
-        [ngClass]="journalStyle.color"
+  <a [routerLink]="['/Journal', 'Edit', journal.id]" class="p-5 block">
+    <div class="flex justify-between items-center mb-3">
+      <h4
+        class="min-w-0 break-words text-lg font-bold tracking-tight text-gray-900 me-3"
+        [ngClass]="{ 'lg:text-2xl': !compact }"
       >
-        <h1 class="me-2">{{ journal.amount }}</h1>
-        <i [class]="journalStyle.icon"></i>
+        {{ journal.detail }}
+      </h4>
+      <div class="shrink-0">
+        <div
+          class="amount flex items-center overflow-hidden"
+          [ngClass]="[
+            journalStyle.color,
+            compact ? 'text-xl' : 'text-2xl lg:text-3xl',
+          ]"
+        >
+          <h1 class="me-2">{{ journal.amount }}</h1>
+          <i [class]="journalStyle.icon"></i>
+        </div>
       </div>
     </div>
-  </div>
-  <div
-    class="text-gray-500 font-medium max-w-full text-xs lg:text-base flex flex-col lg:flex-row"
-  >
-    <p class="overflow-hidden text-nowrap text-ellipsis me-2">
-      <span class="mb-2">
-        <i class="fa-solid fa-paperclip"></i>
-        {{ journal.notes }}
-      </span>
-      <span> #{{ journal.code }}</span>
-    </p>
-    <p class="overflow-hidden text-nowrap text-ellipsis lg:mt-0 mt-2">
-      <span>
-        <i class="fa-regular fa-clock"></i>
-        {{ journal.createdAt }}
-      </span>
-      <span> | P-{{ journal.periodId }}</span>
-    </p>
-  </div>
-  @if (journal.costCenters?.length) {
-    <div class="mt-2 flex flex-wrap gap-1">
-      @for (costCenter of journal.costCenters; track costCenter) {
-        <span
-          class="inline-flex items-center rounded-xl bg-slate-300 px-2.5 py-0.5 text-xs font-medium text-slate-700"
-        >
-          {{ costCenter }}
+    <div
+      class="text-gray-500 font-medium max-w-full flex flex-col"
+      [ngClass]="compact ? 'text-xs' : 'text-xs lg:text-base lg:flex-row'"
+    >
+      <p class="overflow-hidden text-nowrap text-ellipsis me-2">
+        <span class="mb-2">
+          <i class="fa-solid fa-paperclip"></i>
+          {{ journal.notes }}
         </span>
-      }
+        <span> #{{ journal.code }}</span>
+      </p>
+      <p
+        class="overflow-hidden text-nowrap text-ellipsis mt-2"
+        [ngClass]="{ 'lg:mt-0': !compact }"
+      >
+        <span>
+          <i class="fa-regular fa-clock"></i>
+          {{ journal.createdAt }}
+        </span>
+        <span> | P-{{ journal.periodId }}</span>
+      </p>
+    </div>
+    @if (journal.costCenters?.length) {
+      <div class="mt-2 flex flex-wrap gap-1">
+        @for (costCenter of journal.costCenters; track costCenter) {
+          <span
+            class="inline-flex items-center rounded-xl bg-slate-300 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+          >
+            {{ costCenter }}
+          </span>
+        }
+      </div>
+    }
+  </a>
+  <!-- Outside the link, so it doesn't open the journal -->
+  @if (journal.description) {
+    <button
+      type="button"
+      class="mx-5 mb-4 inline-flex items-center gap-2 text-sm font-medium hover:text-blue-700 print:hidden"
+      [ngClass]="showDescription ? 'text-blue-700' : 'text-gray-500'"
+      [attr.aria-expanded]="showDescription"
+      (click)="showDescription = !showDescription"
+    >
+      <i class="fa-solid fa-align-left"></i>
+      Description
+      <i
+        class="fa-solid fa-chevron-down text-xs transition-transform"
+        [ngClass]="{ 'rotate-180': showDescription }"
+      ></i>
+    </button>
+  }
+  @if (showDescription && journal.description) {
+    <div class="ql-snow mx-5 pb-5">
+      <div
+        class="ql-editor !h-auto !p-0 !pt-3 border-t border-gray-200 text-sm text-slate-700 break-words"
+        [innerHTML]="journal.description"
+      ></div>
     </div>
   }
-</a>
+</div>

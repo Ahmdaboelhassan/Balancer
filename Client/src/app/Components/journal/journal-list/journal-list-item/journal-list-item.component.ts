@@ -13,9 +13,13 @@ type JournalStyle = {
   imports: [RouterLink, NgClass],
   templateUrl: './journal-list-item.component.html',
   styleUrl: './journal-list-item.component.css',
+  host: { class: 'block h-full' },
 })
 export class JournalListItemComponent {
   @Input() journal: JournalListItem | any;
+  // Smaller text and stacked lines, for lists with more than one column
+  @Input() compact = false;
+  showDescription = false;
 
   styleMap: Record<number, JournalStyle> = {
     1: { icon: 'fa-solid fa-square-plus', color: 'text-green-500' },

@@ -1,7 +1,49 @@
-<div class="grid grid-cols-1 gap-3">
-  @for (journal of journals; track $index) {
-    <div class="col-span-1">
-      <app-journal-list-item [journal]="journal"></app-journal-list-item>
+@if (journals?.length) {
+  <!-- Small screens always use one column -->
+  <div class="hidden md:flex justify-end mb-2 print:hidden">
+    <button
+      type="button"
+      title="View Options"
+      aria-label="View Options"
+      class="w-7 h-7 rounded text-gray-500 hover:bg-gray-100 hover:text-blue-700"
+      [matMenuTriggerFor]="viewMenu"
+    >
+      <i class="fa-solid fa-table-columns"></i>
+    </button>
+    <mat-menu #viewMenu="matMenu" xPosition="before" class="journal-view-menu">
+      @for (option of columnOptions; track option) {
+        <button mat-menu-item type="button" (click)="SetColumns(option)">
+          <span
+            class="flex items-center gap-3 text-sm"
+            [ngClass]="
+              columns === option ? 'text-blue-700 font-medium' : 'text-gray-700'
+            "
+          >
+            <!-- A small window split into the columns -->
+            <span
+              class="flex w-5 h-4 border border-t-[3px] border-current rounded-sm divide-x divide-current"
+            >
+              @for (bar of columnOptions.slice(0, option); track bar) {
+                <span class="flex-1"></span>
+              }
+            </span>
+            {{ option === 1 ? "1 Column" : option + " Columns" }}
+            @if (columns === option) {
+              <i class="fa-solid fa-check ms-auto"></i>
+            }
+          </span>
+        </button>
+      }
+    </mat-menu>
+  </div>
+}
+<div class="grid gap-3" [ngClass]="gridClasses[columns]">
+  @for (journal of journals; track journal.id) {
+    <div class="min-w-0">
+      <app-journal-list-item
+        [journal]="journal"
+        [compact]="columns > 1"
+      ></app-journal-list-item>
     </div>
   }
 </div>

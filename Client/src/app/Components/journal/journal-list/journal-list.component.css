@@ -1,0 +1,13 @@
+/* The menu opens outside this component, so ::ng-deep is needed to reach it.
+   The app doesn't load a material theme, so the menu needs its own colors */
+::ng-deep .journal-view-menu.mat-mdc-menu-panel {
+  --mat-menu-container-color: #fff;
+  --mat-menu-container-shape: 0.5rem;
+  --mat-menu-item-hover-state-layer-color: #f3f4f6;
+  --mat-menu-item-focus-state-layer-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 20px -8px rgb(15 23 42 / 0.3);
+}
+::ng-deep .journal-view-menu .mat-mdc-menu-item {
+  min-height: 2.25rem;
+}
