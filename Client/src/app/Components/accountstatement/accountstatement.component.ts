@@ -14,10 +14,14 @@ import { Title } from '@angular/platform-browser';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import Swal from 'sweetalert2';
 import { AccountsBalance } from '../../Interfaces/Response/AccountsBalance';
+import {
+  DateButtonsComponent,
+  DateRange,
+} from '../date-range/date-buttons/date-buttons.component';
 import { environment } from '../../../environments/environment';
 
 @Component({
-  imports: [FormsModule, NgSelectComponent],
+  imports: [FormsModule, NgSelectComponent, DateButtonsComponent],
   templateUrl: './accountstatement.component.html',
   styleUrl: './accountstatement.component.css',
 })
@@ -45,7 +49,7 @@ export class AccountstatementComponent {
    
 
   ) {
-    this.GetDefaultDate();
+    this.SetRange(DateButtonsComponent.CurrentMonth());
     this.accountService.GetAllAccountSelectList().subscribe({
       next: (accounts) => (this.accounts = accounts),
     });
@@ -87,80 +91,10 @@ export class AccountstatementComponent {
       window.open(fullUrl, '_blank');
     }
   }
-  DecrementMonth() {
-    let f = new Date(this.from());
-    f.setMonth(f.getMonth() - 1);
 
-    const firstDay = new Date(f.getFullYear(), f.getMonth(), 2);
-    const lastDay = new Date(f.getFullYear(), f.getMonth() + 1, 1);
-
-    this.from.set(firstDay.toISOString().split('T')[0]);
-    this.to.set(lastDay.toISOString().split('T')[0]);
-  }
-  IncrementMonth() {
-    let f = new Date(this.from());
-    f.setMonth(f.getMonth() + 1);
-
-    const firstDay = new Date(f.getFullYear(), f.getMonth(), 2);
-    const lastDay = new Date(f.getFullYear(), f.getMonth() + 1, 1);
-
-    this.from.set(firstDay.toISOString().split('T')[0]);
-    this.to.set(lastDay.toISOString().split('T')[0]);
-  }
-
-  GetCurrentDay() {
-    const currentDate = new Date();
-    this.from.set(this.formatLocalDate(currentDate));
-    this.to.set(this.formatLocalDate(currentDate));
-  }
-
-  GetDefaultWeekDates() {
-    const currentDate = new Date();
-    const day = currentDate.getDay();
-
-    const diffToSaturday = day === 6 ? 0 : day + 1;
-
-    const firstDayOfWeek = new Date(currentDate);
-    firstDayOfWeek.setDate(currentDate.getDate() - diffToSaturday);
-
-    const lastDayOfWeek = new Date(firstDayOfWeek);
-    lastDayOfWeek.setDate(firstDayOfWeek.getDate() + 6);
-
-    this.from.set(this.formatLocalDate(firstDayOfWeek));
-    this.to.set(this.formatLocalDate(lastDayOfWeek));
-  }
-
-  private formatLocalDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const day = date.getDate().toString().padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-  GetDefaultDate() {
-    const currentDate = new Date();
-    const firstDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      2,
-    );
-    const lastDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth() + 1,
-      1,
-    );
-
-    this.from.set(firstDay.toISOString().split('T')[0]);
-    this.to.set(lastDay.toISOString().split('T')[0]);
-  }
-
-  GetDefaultYear() {
-    const currentDate = new Date();
-
-    const firstDay = new Date(currentDate.getFullYear(), 0, 2); // Jan 1
-    const lastDay = new Date(currentDate.getFullYear(), 12, 1); // Dec 31
-
-    this.from.set(firstDay.toISOString().split('T')[0]);
-    this.to.set(lastDay.toISOString().split('T')[0]);
+  SetRange(range: DateRange) {
+    this.from.set(range.from);
+    this.to.set(range.to);
   }
 
   GetAccountBalance(form: NgForm) {

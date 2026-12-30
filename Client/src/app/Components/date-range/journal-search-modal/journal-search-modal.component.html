@@ -106,58 +106,12 @@
             class="relative w-11 h-6 shrink-0 bg-gray-300 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-slate-700 peer-focus-visible:ring-offset-2 peer-checked:bg-blue-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all"
           ></span>
         </label>
-        <div class="flex mb-2" role="group" aria-label="Quick dates">
-          <button
-            type="button"
-            title="Previous Month"
-            aria-label="Previous Month"
-            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 rounded-s-lg enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            [disabled]="!journalForm.get('filterByDate')?.value"
-            (click)="ShiftMonth(-1)"
-          >
-            <i class="fa-solid fa-calendar-minus"></i>
-          </button>
-          <button
-            type="button"
-            title="Today"
-            aria-label="Today"
-            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            [disabled]="!journalForm.get('filterByDate')?.value"
-            (click)="SetToday()"
-          >
-            <i class="fa-solid fa-calendar-day"></i>
-          </button>
-          <button
-            type="button"
-            title="This Week"
-            aria-label="This Week"
-            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            [disabled]="!journalForm.get('filterByDate')?.value"
-            (click)="SetCurrentWeek()"
-          >
-            <i class="fa-solid fa-calendar-week"></i>
-          </button>
-          <button
-            type="button"
-            title="This Month"
-            aria-label="This Month"
-            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            [disabled]="!journalForm.get('filterByDate')?.value"
-            (click)="SetCurrentMonth()"
-          >
-            <i class="fa-solid fa-calendar-days"></i>
-          </button>
-          <button
-            type="button"
-            title="Next Month"
-            aria-label="Next Month"
-            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px rounded-e-lg enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            [disabled]="!journalForm.get('filterByDate')?.value"
-            (click)="ShiftMonth(1)"
-          >
-            <i class="fa-solid fa-calendar-plus"></i>
-          </button>
-        </div>
+        <app-date-buttons
+          class="mb-2"
+          [from]="journalForm.get('from')?.value"
+          [disabled]="!journalForm.get('filterByDate')?.value"
+          (rangeChange)="journalForm.patchValue($event)"
+        />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
           <div>
             <label for="from" class="text-sm text-slate-600">From</label>

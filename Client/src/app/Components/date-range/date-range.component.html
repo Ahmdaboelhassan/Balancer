@@ -29,47 +29,11 @@
     class="lg:flex lg:justify-end gap-2 w-full items-center lg:w-5/12 print:hidden"
   >
     @if (!isYearRange) {
-      <div
-        class="flex w-full justify-center overflow-hidden lg:w-8/12 lg:mb-0 mb-1 me-4"
-        role="group"
-      >
-        <button
-          type="button"
-          class="px-1 py-0.5 lg:py-2.5 w-1/5 text-gray-900 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-blue-700"
-          (click)="DecrementMonth()"
-        >
-          <i class="fa-solid fa-calendar-minus"></i>
-        </button>
-        <button
-          type="button"
-          class="px-1 py-0.5 w-1/5 text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 hover:text-blue-700"
-          (click)="GetCurrentDay()"
-        >
-          <i class="fa-solid fa-calendar-day"></i>
-        </button>
-
-        <button
-          type="button"
-          class="px-1 py-0.5 w-1/5 text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 hover:text-blue-700"
-          (click)="GetDefaultWeekDates()"
-        >
-          <i class="fa-solid fa-calendar-week"></i>
-        </button>
-        <button
-          type="button"
-          class="px-1 py-0.5 w-1/5 text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 hover:text-blue-700"
-          (click)="GetDefaultDate()"
-        >
-          <i class="fas fa-calendar-alt"></i>
-        </button>
-        <button
-          type="button"
-          class="px-1 py-0.5 lg:py-2.5 w-1/5 text-gray-900 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-blue-700"
-          (click)="IncrementMonth()"
-        >
-          <i class="fa-solid fa-calendar-plus"></i>
-        </button>
-      </div>
+      <app-date-buttons
+        class="w-full lg:w-8/12 lg:mb-0 mb-1 me-4"
+        [from]="from"
+        (rangeChange)="SetRange($event)"
+      />
     }
     <div class="w-full flex gap-1">
       @if (journalFilter) {

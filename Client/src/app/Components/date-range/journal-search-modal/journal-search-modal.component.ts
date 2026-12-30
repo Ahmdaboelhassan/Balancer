@@ -7,11 +7,17 @@ import {
 } from '@angular/material/dialog';
 import { JournalService } from '../../../Services/journal.service';
 import { Inject } from '@angular/core';
+import { DateButtonsComponent } from '../date-buttons/date-buttons.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-journal-search-modal',
-  imports: [MatDialogClose, ReactiveFormsModule, NgSelectComponent],
+  imports: [
+    MatDialogClose,
+    ReactiveFormsModule,
+    NgSelectComponent,
+    DateButtonsComponent,
+  ],
   templateUrl: './journal-search-modal.component.html',
   styleUrl: './journal-search-modal.component.css',
 })
@@ -141,46 +147,6 @@ export class JournalSearchModalComponent {
       this.journalForm.get('key')?.disable();
       this.journalForm.get('keyType')?.disable();
     }
-  }
-  // Quick dates, same ranges as the date range buttons
-  SetToday() {
-    const today = new Date();
-    this.SetDates(today, today);
-  }
-
-  // The week starts on Saturday
-  SetCurrentWeek() {
-    const today = new Date();
-    const start = today.getDate() - ((today.getDay() + 1) % 7);
-    this.SetDates(
-      new Date(today.getFullYear(), today.getMonth(), start),
-      new Date(today.getFullYear(), today.getMonth(), start + 6),
-    );
-  }
-
-  SetCurrentMonth() {
-    const today = new Date();
-    this.SetMonth(today.getFullYear(), today.getMonth());
-  }
-
-  ShiftMonth(offset: number) {
-    const from: string = this.journalForm.get('from').value;
-    const date = from ? new Date(`${from}T00:00:00`) : new Date();
-    this.SetMonth(date.getFullYear(), date.getMonth() + offset);
-  }
-
-  private SetMonth(year: number, month: number) {
-    this.SetDates(new Date(year, month, 1), new Date(year, month + 1, 0));
-  }
-
-  private SetDates(from: Date, to: Date) {
-    const format = (d: Date) =>
-      [
-        d.getFullYear(),
-        `${d.getMonth() + 1}`.padStart(2, '0'),
-        `${d.getDate()}`.padStart(2, '0'),
-      ].join('-');
-    this.journalForm.patchValue({ from: format(from), to: format(to) });
   }
 
   GetJournalsSummery() {

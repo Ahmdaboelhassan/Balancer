@@ -1,0 +1,62 @@
+<button
+  type="button"
+  class="date-button"
+  title="Previous Month"
+  aria-label="Previous Month"
+  [disabled]="disabled"
+  (click)="ShiftMonth(-1)"
+>
+  <i class="fa-solid fa-calendar-minus"></i>
+</button>
+@if (showYear) {
+  <button
+    type="button"
+    class="date-button"
+    title="This Year"
+    aria-label="This Year"
+    [disabled]="disabled"
+    (click)="SetCurrentYear()"
+  >
+    <i class="fa-solid fa-calendar"></i>
+  </button>
+}
+<button
+  type="button"
+  class="date-button"
+  title="Today"
+  aria-label="Today"
+  [disabled]="disabled"
+  (click)="SetToday()"
+>
+  <i class="fa-solid fa-calendar-day"></i>
+</button>
+<button
+  type="button"
+  class="date-button"
+  title="This Week"
+  aria-label="This Week"
+  [disabled]="disabled"
+  (click)="SetCurrentWeek()"
+>
+  <i class="fa-solid fa-calendar-week"></i>
+</button>
+<button
+  type="button"
+  class="date-button"
+  title="This Month"
+  aria-label="This Month"
+  [disabled]="disabled"
+  (click)="SetCurrentMonth()"
+>
+  <i class="fa-solid fa-calendar-days"></i>
+</button>
+<button
+  type="button"
+  class="date-button"
+  title="Next Month"
+  aria-label="Next Month"
+  [disabled]="disabled"
+  (click)="ShiftMonth(1)"
+>
+  <i class="fa-solid fa-calendar-plus"></i>
+</button>
