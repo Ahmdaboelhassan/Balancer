@@ -1,136 +1,259 @@
-<div class="lg:p-10 p-8">
-  <div class="modal-header pb-4">
-    <h3 class="text-slate-800 font-bold lg:text-2xl text-xl mb-4">
-      Journal Advanced Search
-    </h3>
-    <hr />
+<div class="p-5 lg:p-8">
+  <div class="flex justify-between items-center gap-4 mb-5">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <h3 class="text-slate-800 font-bold lg:text-2xl text-xl">
+        Journal Advanced Search
+      </h3>
+      @if (hasValue) {
+        <button
+          type="button"
+          title="Reset to default"
+          class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-slate-700 hover:bg-slate-800 rounded-lg"
+          (click)="Clear()"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          Default
+        </button>
+      }
+    </div>
+    <button
+      mat-dialog-close
+      type="button"
+      title="Cancel"
+      aria-label="Cancel"
+      class="w-10 h-10 shrink-0 text-xl text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"
+    >
+      <i class="fa-solid fa-xmark"></i>
+    </button>
   </div>
-  <div class="modal-body">
-    <form [formGroup]="journalForm">
-      <div class="grid grid-cols-2 gap-3">
-        <div class="col-span-2">
-          <label for="key"> Detail Or Code </label>
+  <form [formGroup]="journalForm">
+    <div class="flex flex-col gap-4">
+      <section
+        class="rounded-xl border p-4 transition-colors"
+        [class]="
+          journalForm.get('filterByKey')?.value
+            ? 'border-blue-300 bg-blue-50/50'
+            : 'border-gray-200 bg-white'
+        "
+      >
+        <label class="flex items-center justify-between cursor-pointer mb-2">
+          <span class="flex items-center gap-2 font-medium text-slate-800">
+            <i
+              class="fa-solid fa-magnifying-glass w-5 text-center text-slate-500"
+            ></i>
+            Filter By Key
+          </span>
           <input
-            type="text"
+            type="checkbox"
+            formControlName="filterByKey"
+            aria-label="Filter By Key"
+            class="sr-only peer"
+            (change)="ChangeFilterByKey()"
+          />
+          <span
+            class="relative w-11 h-6 shrink-0 bg-gray-300 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-slate-700 peer-focus-visible:ring-offset-2 peer-checked:bg-blue-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all"
+          ></span>
+        </label>
+        <div class="grid grid-cols-3 gap-x-3 items-center">
+          <ng-select
+            [items]="keyTypes"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="keyType"
+            [clearable]="false"
+            [searchable]="false"
+            (change)="ChangeKeyType()"
+            appendTo="body"
+            class="min-w-0"
+          ></ng-select>
+          <input
+            [type]="isNumberKey ? 'number' : 'text'"
+            step="any"
             id="key"
-            class="form-control w-full"
+            aria-label="Search Key"
+            class="form-control w-full h-[45px] col-span-2 disabled:opacity-60 disabled:cursor-not-allowed"
             formControlName="key"
-            placeholder="Search By Detail Or Code Leave"
+            [placeholder]="
+              isNumberKey ? 'Exact number...' : 'Name or description...'
+            "
           />
         </div>
-        <div class="col-span-2 lg:col-span-1">
-          <label for="from"> From </label>
-          <input
-            type="date"
-            id="from"
-            class="form-control w-full"
-            formControlName="from"
-          />
-        </div>
+      </section>
 
-        <div class="col-span-2 lg:col-span-1">
-          <label for="to"> To </label>
+      <section
+        class="rounded-xl border p-4 transition-colors"
+        [class]="
+          journalForm.get('filterByDate')?.value
+            ? 'border-blue-300 bg-blue-50/50'
+            : 'border-gray-200 bg-white'
+        "
+      >
+        <label class="flex items-center justify-between cursor-pointer mb-2">
+          <span class="flex items-center gap-2 font-medium text-slate-800">
+            <i
+              class="fa-solid fa-calendar-days w-5 text-center text-slate-500"
+            ></i>
+            Filter By Date
+          </span>
           <input
-            type="date"
-            id="to"
-            class="form-control w-full"
-            formControlName="to"
+            type="checkbox"
+            formControlName="filterByDate"
+            aria-label="Filter By Date"
+            class="sr-only peer"
+            (change)="ChangeFilterByDate()"
           />
+          <span
+            class="relative w-11 h-6 shrink-0 bg-gray-300 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-slate-700 peer-focus-visible:ring-offset-2 peer-checked:bg-blue-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all"
+          ></span>
+        </label>
+        <div class="flex mb-2" role="group" aria-label="Quick dates">
+          <button
+            type="button"
+            title="Previous Month"
+            aria-label="Previous Month"
+            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 rounded-s-lg enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="!journalForm.get('filterByDate')?.value"
+            (click)="ShiftMonth(-1)"
+          >
+            <i class="fa-solid fa-calendar-minus"></i>
+          </button>
+          <button
+            type="button"
+            title="Today"
+            aria-label="Today"
+            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="!journalForm.get('filterByDate')?.value"
+            (click)="SetToday()"
+          >
+            <i class="fa-solid fa-calendar-day"></i>
+          </button>
+          <button
+            type="button"
+            title="This Week"
+            aria-label="This Week"
+            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="!journalForm.get('filterByDate')?.value"
+            (click)="SetCurrentWeek()"
+          >
+            <i class="fa-solid fa-calendar-week"></i>
+          </button>
+          <button
+            type="button"
+            title="This Month"
+            aria-label="This Month"
+            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="!journalForm.get('filterByDate')?.value"
+            (click)="SetCurrentMonth()"
+          >
+            <i class="fa-solid fa-calendar-days"></i>
+          </button>
+          <button
+            type="button"
+            title="Next Month"
+            aria-label="Next Month"
+            class="flex-1 py-2 text-gray-900 bg-white border border-gray-300 -ms-px rounded-e-lg enabled:hover:bg-gray-100 enabled:hover:text-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="!journalForm.get('filterByDate')?.value"
+            (click)="ShiftMonth(1)"
+          >
+            <i class="fa-solid fa-calendar-plus"></i>
+          </button>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
+          <div>
+            <label for="from" class="text-sm text-slate-600">From</label>
+            <input
+              type="date"
+              id="from"
+              class="form-control w-full disabled:opacity-60 disabled:cursor-not-allowed"
+              formControlName="from"
+            />
+          </div>
+          <div>
+            <label for="to" class="text-sm text-slate-600">To</label>
+            <input
+              type="date"
+              id="to"
+              class="form-control w-full disabled:opacity-60 disabled:cursor-not-allowed"
+              formControlName="to"
+            />
+          </div>
+        </div>
+      </section>
 
-        <div class="col-span-2 lg:col-span-1">
-          <label for="orderBy"> Order By</label>
-          <select
-            id="orderBy"
-            class="form-control w-full"
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          class="min-w-0 rounded-xl border border-blue-300 bg-blue-50/50 p-4"
+        >
+          <label
+            for="orderBy"
+            class="flex items-center gap-2 font-medium text-slate-800"
+          >
+            <i
+              class="fa-solid fa-arrow-down-wide-short w-5 text-center text-slate-500"
+            ></i>
+            Order By
+          </label>
+          <ng-select
+            labelForId="orderBy"
+            [items]="orderOptions"
+            bindLabel="name"
+            bindValue="id"
             formControlName="orderBy"
-          >
-            <option value="1">Created Date [ASC]</option>
-            <option value="2">Created Date [DESC]</option>
-            <option value="3">Last Update [ASC]</option>
-            <option value="4">Last Update [DESC]</option>
-            <option value="5">Amount [ASC]</option>
-            <option value="6">Amount [DESC]</option>
-            <option value="7">Code [ASC]</option>
-            <option value="8">Code [DESC]</option>
-            <option value="9">Period [ASC]</option>
-            <option value="10">Period [DESC]</option>
-          </select>
+            [clearable]="false"
+            appendTo="body"
+            class="w-full"
+          ></ng-select>
         </div>
 
-        <div class="col-span-2 lg:col-span-1">
-          <label for="type">Journal Type</label>
-          <select id="type" class="form-control w-full" formControlName="type">
-            <option value="0">All</option>
-            <option value="1">Add</option>
-            <option value="2">Subtract</option>
-            <option value="3">Due</option>
-            <option value="4">Forward</option>
-            <option value="5">Investment</option>
-          </select>
-        </div>
-        <div class="col-span-2 lg:col-span-1">
-          <label class="inline-flex items-center cursor-pointer w-full">
-            <input
-              type="checkbox"
-              formControlName="filterByDate"
-              name="filterByDate"
-              class="sr-only peer"
-              (change)="ChangeFilterByDate()"
-            />
-            <div
-              class="relative w-11 h-6 bg-gray-200 rounded-full peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"
-            ></div>
-            <span class="ms-3 text-sm font-medium text-gray-900"
-              >Filter By Date</span
-            >
+        <div
+          class="min-w-0 rounded-xl border border-blue-300 bg-blue-50/50 p-4"
+        >
+          <label
+            for="type"
+            class="flex items-center gap-2 font-medium text-slate-800"
+          >
+            <i
+              class="fa-solid fa-layer-group w-5 text-center text-slate-500"
+            ></i>
+            Journal Type
           </label>
-        </div>
-        <div class="col-span-2 lg:col-span-1 mb-6">
-          <label class="inline-flex items-center cursor-pointer w-full">
-            <input
-              type="checkbox"
-              formControlName="filterByKey"
-              name="filterByKey"
-              class="sr-only peer"
-              (change)="ChangeFilterByKey()"
-            />
-            <div
-              class="relative w-11 h-6 bg-gray-200 rounded-full peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"
-            ></div>
-            <span class="ms-3 text-sm font-medium text-gray-900"
-              >Filter By Key</span
-            >
-          </label>
-        </div>
-        <div class="col-span-2 lg:flex lg:gap-1">
-          <button
-            type="button"
-            class="btn-primary w-full lg:flex-[2_1_0%]"
-            (click)="Search()"
-          >
-            <div class="flex justify-between items-center">
-              <span>Search</span>
-              <i class="fa-solid fa-magnifying-glass"></i>
-            </div>
-          </button>
-          <button
-            type="button"
-            class="btn-save w-full lg:flex-1"
-            (click)="GetJournalsSummery()"
-          >
-            Summary
-          </button>
-          <button
-            mat-dialog-close
-            cdkFocusInitial
-            type="button"
-            class="btn-danger w-full lg:flex-1"
-          >
-            Cancel
-          </button>
+          <ng-select
+            labelForId="type"
+            [items]="typeOptions"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="type"
+            [clearable]="false"
+            appendTo="body"
+            class="w-full"
+          ></ng-select>
         </div>
       </div>
-    </form>
-  </div>
+
+      <div
+        class="border-t border-gray-200 pt-3"
+      >
+        <button
+          type="button"
+          class="btn-primary w-full"
+          (click)="Search()"
+        >
+          <div class="flex justify-between items-center">
+            <span>Search</span>
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+        </button>
+        <button
+          type="button"
+          class="btn-save w-full"
+          (click)="GetJournalsSummery()"
+        >
+          <div class="flex justify-between items-center gap-2">
+            <span>Summary</span>
+            <i class="fa-solid fa-chart-simple"></i>
+          </div>
+        </button>
+      </div>
+    </div>
+  </form>
 </div>

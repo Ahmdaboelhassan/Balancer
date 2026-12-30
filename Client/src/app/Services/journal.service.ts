@@ -16,6 +16,8 @@ export class JournalService {
   url = environment.baseUrl + 'Journal';
   advancedSearch$ = new Subject();
   journalsSummary$ = new Subject();
+  // Last advanced search, used to refill the search modal when it is opened again
+  lastAdvancedSearch: any = null;
 
   constructor(private http: HttpClient) {}
 

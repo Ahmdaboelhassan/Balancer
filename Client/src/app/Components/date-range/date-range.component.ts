@@ -164,7 +164,10 @@ export class DateRangeComponent implements OnInit {
 
   openDialog() {
     this.dialog.open(JournalSearchModalComponent, {
-      maxHeight: '90vh',
+      panelClass: 'journal-search-dialog',
+      width: '600px',
+      maxWidth: '95vw',
+      maxHeight: '95vh',
       autoFocus: false,
       data: {
         from: this.from,

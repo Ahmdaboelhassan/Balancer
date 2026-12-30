@@ -1,0 +1,6 @@
+/* The dialog surface is outside this component, so ::ng-deep is needed to reach it */
+::ng-deep .journal-search-dialog .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  border: 1px solid #93c5fd;
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px -12px rgb(15 23 42 / 0.35);
+}
