@@ -1,0 +1,5 @@
+::ng-deep quill-editor .ql-toolbar.ql-snow {
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-color: #e2e8f0;
+  background: #e8e6e6;
+}

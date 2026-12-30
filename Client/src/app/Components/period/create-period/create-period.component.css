@@ -1,0 +1,44 @@
+quill-editor {
+  display: block;
+}
+::ng-deep quill-editor .ql-toolbar.ql-snow {
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-color: #e2e8f0;
+  background: #e8e6e6;
+}
+::ng-deep quill-editor .ql-container.ql-snow {
+  border-radius: 0 0 0.5rem 0.5rem;
+  border-color: #e2e8f0;
+  font-size: 1.1rem;
+  height: 220px;
+  resize: vertical;
+  overflow: auto;
+}
+/* Quill 2 RTL list fix: mirror padding, align text right, put marker on the right */
+::ng-deep quill-editor .ql-editor ol:has(> li.ql-direction-rtl) {
+  padding-left: 0;
+  padding-right: 1.5em;
+}
+::ng-deep quill-editor .ql-editor li.ql-direction-rtl {
+  padding-left: 0;
+  padding-right: 1.5em;
+  text-align: right;
+}
+::ng-deep quill-editor .ql-editor li.ql-direction-rtl > .ql-ui {
+  left: auto;
+  right: 0;
+}
+::ng-deep quill-editor .ql-editor li.ql-direction-rtl > .ql-ui:before {
+  margin: 0;
+  text-align: left;
+}
+::ng-deep quill-editor .ql-editor li.ql-direction-rtl.ql-align-left {
+  text-align: left;
+}
+::ng-deep quill-editor .ql-editor li.ql-direction-rtl.ql-align-center {
+  text-align: center;
+}
+::ng-deep quill-editor .ql-editor img {
+  max-width: 100%;
+  height: auto;
+}

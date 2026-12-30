@@ -1,5 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DateRangeComponent } from '../date-range/date-range.component';
 import { JournalListComponent } from './journal-list/journal-list.component';
 import { JournalListItem } from '../../Interfaces/Response/JournalListItem';
@@ -16,14 +17,22 @@ import { CurrencyPipe } from '@angular/common';
 })
 export class JournalComponent implements OnInit {
   journals: JournalListItem[] = [];
+  initialFrom = '';
+  initialTo = '';
   constructor(
     private titleService: Title,
     private journalService: JournalService,
     private currency: CurrencyPipe,
+    private route: ActivatedRoute,
+    private router: Router,
   ) {
     this.titleService.setTitle('Journals');
   }
   ngOnInit(): void {
+    // Dates in the url restore the same list when coming back to this page
+    this.initialFrom = this.route.snapshot.queryParams['from'] || '';
+    this.initialTo = this.route.snapshot.queryParams['to'] || '';
+
     this.journalService.advancedSearch$.subscribe({
       next: (keys) => {
         this.AdvancedSearchJournals(keys);
@@ -144,6 +153,13 @@ export class JournalComponent implements OnInit {
     if (!dates.from || !dates.to) {
       return;
     }
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { from: dates.from, to: dates.to },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
 
     this.journalService
       .GetJournals(dates.from, dates.to)

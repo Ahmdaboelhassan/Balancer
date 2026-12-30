@@ -4,13 +4,13 @@ quill-editor {
 ::ng-deep quill-editor .ql-toolbar.ql-snow {
   border-radius: 0.5rem 0.5rem 0 0;
   border-color: #e2e8f0;
-  background: #f8fafc;
+  background: #e8e6e6;
 }
 ::ng-deep quill-editor .ql-container.ql-snow {
   border-radius: 0 0 0.5rem 0.5rem;
   border-color: #e2e8f0;
-  font-size: 0.95rem;
-  height: 200px;
+  font-size: 1.1rem;
+  height: 220px;
   resize: vertical;
   overflow: auto;
 }

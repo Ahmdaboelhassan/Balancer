@@ -53,11 +53,11 @@ export class CreateJournalComponent {
   editorModules: QuillModules = {
     toolbar: [
       [{ size: ['small', false, 'large', 'huge'] }],
-      ['bold', 'italic', 'underline', 'strike'],
       [{ color: [] }],
+      ['bold', 'italic', 'underline', 'strike'],
       // [{ script: 'sub' }, { script: 'super' }],
       // [{ list: 'ordered' }, { list: 'bullet' }],
-      [{ indent: '-1' }, { indent: '+1' }],
+      // [{ indent: '-1' }, { indent: '+1' }],
       [{ direction: 'rtl' }],
       // ['link', 'image'],
       ['clean'],

@@ -8,10 +8,11 @@ import { finalize } from 'rxjs';
 import { CreatePeriod } from '../../../Interfaces/Request/CreatePeriod';
 import Swal from 'sweetalert2';
 import { environment } from '../../../../environments/environment';
+import { QuillEditorComponent, QuillModules } from 'ngx-quill';
 
 @Component({
   selector: 'app-create-period',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, QuillEditorComponent],
   templateUrl: './create-period.component.html',
   styleUrl: './create-period.component.css',
 })
@@ -19,6 +20,15 @@ export class CreatePeriodComponent implements OnInit {
   isEdit = false;
   periodForm!: FormGroup;
   period: Period | any;
+  editorModules: QuillModules = {
+    toolbar: [
+      [{ size: ['small', false, 'large', 'huge'] }],
+      [{ color: [] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ direction: 'rtl' }],
+      ['clean'],
+    ],
+  };
 
   constructor(
     private titleService: Title,
@@ -86,8 +96,23 @@ export class CreatePeriodComponent implements OnInit {
         disabled: this.isEdit && this.period?.isCurrent === true,
       }),
       periodBudget: new FormControl(this.period?.periodBudget),
-      notes: new FormControl(this.period.notes),
+      notes: new FormControl(this.notesToHtml(this.period.notes)),
     });
+  }
+
+  // Notes saved before the rich text editor are plain text; keep their line breaks
+  notesToHtml(notes: string | null) {
+    if (!notes || /<\/(p|ol|ul|h[1-6]|blockquote|pre|div)>/i.test(notes)) {
+      return notes;
+    }
+    return notes
+      .split(/\r?\n/)
+      .map((line) => {
+        const p = document.createElement('p');
+        p.textContent = line;
+        return line ? p.outerHTML : '<p><br></p>';
+      })
+      .join('');
   }
 
   parseDate(date: string) {

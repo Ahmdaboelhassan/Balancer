@@ -92,14 +92,16 @@
             </div>
           }
           <div class="form-group col-span-2">
-            <label for="Notes">Notes</label>
-            <textarea
+            <label>Notes</label>
+            <quill-editor
+              class="w-full"
               formControlName="notes"
-              type="text"
-              id="Notes"
-              rows="8"
-              class="form-control w-full"
-            ></textarea>
+              format="html"
+              theme="snow"
+              [modules]="editorModules"
+              placeholder="Notes About This Period..."
+              [styles]="{ minHeight: '150px' }"
+            ></quill-editor>
           </div>
           <div class="form-group col-span-2">
             <label

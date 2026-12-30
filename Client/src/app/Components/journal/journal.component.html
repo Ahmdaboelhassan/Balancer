@@ -1,5 +1,8 @@
 <app-date-range
   [journalFilter]="true"
+  [useInitialDates]="!!(initialFrom && initialTo)"
+  [initialFrom]="initialFrom"
+  [initialTo]="initialTo"
   (dates)="GetJournals($event)"
 ></app-date-range>
 <main class="daterange-result mt-2 p-5 bg-white rounded-xl">

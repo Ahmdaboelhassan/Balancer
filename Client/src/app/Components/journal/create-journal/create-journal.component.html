@@ -52,122 +52,126 @@
         <input type="hidden" formControlName="id" />
         <input type="hidden" formControlName="periodId" />
         <div class="controls grid grid-cols-12 gap-5">
-          <div class="col-span-12 lg:col-span-6">
-            <label for="details"> Name </label>
-            <input
-              type="text"
-              id="details"
-              formControlName="details"
-              class="form-control w-full"
-              dir="auto"
-            />
-          </div>
-          <div class="col-span-12 lg:col-span-6">
-            <label for="amount">
-              <span>Amount</span>
-              <button
-                role="button"
-                type="button"
-                tabindex="-1"
-                (click)="AdjustBudget()"
-                title="Adjust Budget"
-              ></button
-            ></label>
+          <div
+            class="col-span-12 lg:col-span-8 grid grid-cols-12 gap-5 content-start"
+          >
+            <div class="col-span-12 lg:col-span-6">
+              <label for="details"> Name </label>
+              <input
+                type="text"
+                id="details"
+                formControlName="details"
+                class="form-control w-full"
+                dir="auto"
+              />
+            </div>
+            <div class="col-span-12 lg:col-span-6">
+              <label for="amount">
+                <span>Amount</span>
+                <button
+                  role="button"
+                  type="button"
+                  tabindex="-1"
+                  (click)="AdjustBudget()"
+                  title="Adjust Budget"
+                ></button
+              ></label>
+              <input
+                type="number"
+                id="amount"
+                formControlName="amount"
+                class="form-control w-full"
+              />
+            </div>
+
+            <div class="col-span-12 lg:col-span-6">
+              <label for="credit">
+                <span>From Account</span>
+                <button
+                  role="button"
+                  type="button"
+                  tabindex="-1"
+                  (click)="GetAccountBalance(false)"
+                >
+                  <i
+                    class="fa-solid fa-circle-info text-blue-700 hover:scale-125 cursor-pointer transition-all ms-1"
+                  ></i></button
+              ></label>
+              <ng-select
+                [items]="Journal().accounts"
+                bindLabel="name"
+                bindValue="id"
+                formControlName="credit"
+              >
+              </ng-select>
+            </div>
+            <!-- Credit Balance -->
+            <!-- <div class="col-span-4 lg:col-span-1">
+            <label for="credit balance"> Source Current Balance </label>
             <input
               type="number"
-              id="amount"
-              formControlName="amount"
               class="form-control w-full"
+              formControlName="creditBalance"
             />
+          </div> -->
+            <div class="col-span-12 lg:col-span-6">
+              <label for="debit">
+                <span>To Account </span>
+                <button
+                  role="button"
+                  type="button"
+                  tabindex="-1"
+                  (click)="GetAccountBalance(true)"
+                >
+                  <i
+                    class="fa-solid fa-circle-info text-blue-700 hover:scale-125 cursor-pointer transition-all ms-1"
+                  ></i>
+                </button>
+              </label>
+              <ng-select
+                [items]="Journal().accounts"
+                bindLabel="name"
+                bindValue="id"
+                formControlName="debit"
+              >
+              </ng-select>
+            </div>
+            <div class="col-span-12 lg:col-span-6">
+              <label for="created"> Date </label>
+              <input
+                type="datetime-local"
+                class="form-control w-full"
+                formControlName="created"
+              />
+            </div>
+            <div class="col-span-12 lg:col-span-6">
+              <label for="costCentersIds"> Cost Centers </label>
+              <ng-select
+                formControlName="costCentersIds"
+                [items]="Journal()?.costCenters ?? []"
+                bindLabel="name"
+                bindValue="id"
+                [multiple]="true"
+                [closeOnSelect]="false"
+                placeholder="Without Cost Center"
+                class="w-full"
+              >
+                <ng-template
+                  ng-option-tmp
+                  let-item="item"
+                  let-item$="item$"
+                  let-index="index"
+                >
+                  <div class="flex items-center gap-2">
+                    <input type="checkbox" [checked]="item$.selected" />
+                    <span>{{ item.name }}</span>
+                  </div>
+                </ng-template>
+              </ng-select>
+            </div>
           </div>
 
-          <div class="col-span-12 lg:col-span-6">
-            <label for="credit">
-              <span>From Account</span>
-              <button
-                role="button"
-                type="button"
-                tabindex="-1"
-                (click)="GetAccountBalance(false)"
-              >
-                <i
-                  class="fa-solid fa-circle-info text-blue-700 hover:scale-125 cursor-pointer transition-all ms-1"
-                ></i></button
-            ></label>
-            <ng-select
-              [items]="Journal().accounts"
-              bindLabel="name"
-              bindValue="id"
-              formControlName="credit"
-            >
-            </ng-select>
-          </div>
-          <!-- Credit Balance -->
-          <!-- <div class="col-span-4 lg:col-span-1">
-          <label for="credit balance"> Source Current Balance </label>
-          <input
-            type="number"
-            class="form-control w-full"
-            formControlName="creditBalance"
-          />
-        </div> -->
-          <div class="col-span-12 lg:col-span-6">
-            <label for="debit">
-              <span>To Account </span>
-              <button
-                role="button"
-                type="button"
-                tabindex="-1"
-                (click)="GetAccountBalance(true)"
-              >
-                <i
-                  class="fa-solid fa-circle-info text-blue-700 hover:scale-125 cursor-pointer transition-all ms-1"
-                ></i>
-              </button>
-            </label>
-            <ng-select
-              [items]="Journal().accounts"
-              bindLabel="name"
-              bindValue="id"
-              formControlName="debit"
-            >
-            </ng-select>
-          </div>
-          <div class="col-span-12 lg:col-span-6">
-            <label for="created"> Date </label>
-            <input
-              type="datetime-local"
-              class="form-control w-full"
-              formControlName="created"
-            />
-          </div>
-          <div class="col-span-12 lg:col-span-6">
-            <label for="costCentersIds"> Cost Centers </label>
-            <ng-select
-              formControlName="costCentersIds"
-              [items]="Journal()?.costCenters ?? []"
-              bindLabel="name"
-              bindValue="id"
-              [multiple]="true"
-              [closeOnSelect]="false"
-              placeholder="Without Cost Center"
-              class="w-full"
-            >
-              <ng-template
-                ng-option-tmp
-                let-item="item"
-                let-item$="item$"
-                let-index="index"
-              >
-                <div class="flex items-center gap-2">
-                  <input type="checkbox" [checked]="item$.selected" />
-                  <span>{{ item.name }}</span>
-                </div>
-              </ng-template>
-            </ng-select>
-          </div>
-
-          <div class="col-span-12">
+          <div class="col-span-12 lg:col-span-4 lg:ms-2">
             <label for="descroption"> Description </label>
             <quill-editor
               class="w-full"
@@ -195,6 +199,30 @@
             <i class="fa-solid fa-list me-1"></i> List
           </a>
 
+          <a
+            [routerLink]="['/Period', 'PeriodJournals', Journal().periodId]"
+            class="btn-primary lg:me-2"
+          >
+            <i class="fa-solid fa-book me-1"></i> Period List
+            {{ Journal()?.periodId > 0 ? "(" + Journal().periodId + ")" : "" }}
+          </a>
+
+          <a [routerLink]="['/Journal', 'Create']" class="btn-add lg:me-2">
+            <i class="fa-solid fa-plus me-1"></i> New Journal
+          </a>
+
+          <a [routerLink]="['/Period', 'Create']" class="btn-add lg:me-2">
+            <i class="fa-solid fa-calendar-plus me-1"></i> New Period
+          </a>
+          <button
+            type="button"
+            class="btn-add lg:me-2"
+            (click)="AdjustBudget()"
+          >
+            <i class="fa-solid fa-plus-minus me-1"></i>
+            Adjust Budget
+          </button>
+
           @if (isEdit) {
             <a
               (click)="DeleteJournal(Journal().id)"
@@ -205,30 +233,6 @@
               <i class="fa-solid fa-trash me-1"></i> Delete
             </a>
           }
-
-          <a [routerLink]="['/Journal', 'Create']" class="btn-add lg:me-2">
-            <i class="fa-solid fa-plus me-1"></i> New Journal
-          </a>
-
-          <a [routerLink]="['/Period', 'Create']" class="btn-add lg:me-2">
-            <i class="fa-solid fa-calendar-plus me-1"></i> New Period
-          </a>
-
-          <a
-            [routerLink]="['/Period', 'PeriodJournals', Journal().periodId]"
-            class="btn-add lg:me-2"
-          >
-            <i class="fa-solid fa-book me-1"></i> Period Journals
-            {{ Journal()?.periodId > 0 ? "(" + Journal().periodId + ")" : "" }}
-          </a>
-          <button
-            type="button"
-            class="btn-add lg:me-2"
-            (click)="AdjustBudget()"
-          >
-            <i class="fa-solid fa-plus-minus me-1"></i>
-            Adjust Budget
-          </button>
         </div>
       </form>
     </div>
