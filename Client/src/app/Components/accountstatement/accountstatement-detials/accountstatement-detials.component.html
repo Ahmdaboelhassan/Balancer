@@ -34,11 +34,15 @@
               {{ item.detail }}
 
               @if (item.description) {
-                <i
-                  [title]="item.description"
-                  (click)="ShowDescription(item.description)"
-                  class="fa-solid fa-circle-info text-blue-700 hover:scale-125 cursor-pointer ms-2 transition-transform"
-                ></i>
+                <button
+                  type="button"
+                  title="Description"
+                  aria-label="Description"
+                  class="ms-1 px-1.5 py-1 inline-flex items-center align-middle text-sm text-gray-500 rounded hover:bg-gray-200 hover:text-blue-700 print:hidden"
+                  (click)="ShowDescription(item.detail, item.description)"
+                >
+                  <i class="fa-solid fa-align-left"></i>
+                </button>
               }
             </th>
             <td class="py-4 px-3">{{ item.date }}</td>

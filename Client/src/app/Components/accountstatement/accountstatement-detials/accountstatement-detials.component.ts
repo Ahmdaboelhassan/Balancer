@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { AccountStatement } from '../../../Interfaces/Response/AccountStatement';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReportService } from '../../../Services/report.service';
@@ -23,6 +24,7 @@ export class AccountstatementDetialsComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private toestr: ToastrService,
+    private sanitizer: DomSanitizer,
   ) {}
 
   ngOnInit(): void {
@@ -80,12 +82,14 @@ export class AccountstatementDetialsComponent implements OnInit {
     }
   }
 
-  ShowDescription(msg) {
+  ShowDescription(title: string, description: string) {
+    // Swal doesn't sanitize its html, unlike Angular's innerHTML
+    const html = this.sanitizer.sanitize(SecurityContext.HTML, description);
     Swal.fire({
-      title: 'Journal Description',
-      html: msg.replace(/\n/g, '<br>'),
-      icon: 'info',
-      showConfirmButton: true,
+      titleText: title,
+      html: `<div class="ql-snow"><div class="ql-editor !h-auto !p-0 text-base text-slate-700 break-words">${html}</div></div>`,
+      showCloseButton: true,
+      showConfirmButton: false,
     });
   }
 }

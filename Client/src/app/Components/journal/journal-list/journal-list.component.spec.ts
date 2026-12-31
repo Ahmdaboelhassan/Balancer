@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 
+import Swal from 'sweetalert2';
 import { JournalListComponent } from './journal-list.component';
 
 describe('JournalListComponent', () => {
@@ -13,7 +14,7 @@ describe('JournalListComponent', () => {
     component = fixture.componentInstance;
     component.page = page;
     component.journals = [
-      { id: 1, type: 1, description: '<p>Rent <strong>May</strong></p>' },
+      { id: 1, type: 1, description: '<p>Rent <strong>May</strong><img src="x" onerror="1"></p>' },
       { id: 2, type: 2, description: '' },
       { id: 3, type: 2, description: null },
     ];
@@ -29,6 +30,8 @@ describe('JournalListComponent', () => {
     create();
   });
 
+  afterEach(() => Swal.close());
+
   it('should start with one column and hidden descriptions', () => {
     expect(component.columns).toBe(1);
     expect(fixture.nativeElement.querySelector('.ql-editor')).toBeNull();
@@ -42,10 +45,9 @@ describe('JournalListComponent', () => {
     expect(buttons).toEqual([1, 0, 0]);
 
     cards[0].querySelector('button').click();
-    fixture.detectChanges();
-    const items = fixture.nativeElement.querySelectorAll('.ql-editor');
-    expect(items.length).toBe(1);
-    expect(items[0].textContent).toBe('Rent May');
+    const popup = Swal.getPopup();
+    expect(popup.querySelector('.ql-editor').textContent).toBe('Rent May');
+    expect(popup.querySelector('[onerror]')).toBeNull();
   });
 
   it('should choose the columns from the options menu', () => {
